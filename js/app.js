@@ -513,18 +513,27 @@ const App = {
             btn.disabled = true;
             btn.textContent = 'Loading...';
             
-            // Fetch both demo files in parallel
-            const [solarResponse, gridResponse] = await Promise.all([
-                fetch('data/solar_power_15min.csv'),
-                fetch('data/grid_meter_energy_15_min.csv')
-            ]);
-            
-            if (!solarResponse.ok || !gridResponse.ok) {
-                throw new Error('Failed to fetch demo files');
+            let solarText, gridText;
+            try {
+                // Fetch both demo files in parallel (works when served over http/https)
+                const [solarResponse, gridResponse] = await Promise.all([
+                    fetch('data/solar_power_15min.csv'),
+                    fetch('data/grid_meter_energy_15_min.csv')
+                ]);
+                if (!solarResponse.ok || !gridResponse.ok) {
+                    throw new Error('Failed to fetch demo files');
+                }
+                solarText = await solarResponse.text();
+                gridText = await gridResponse.text();
+            } catch (fetchError) {
+                // Opened via file:// (double-click): browsers block fetch, use the bundled copy
+                if (window.DEMO_DATA) {
+                    solarText = window.DEMO_DATA.solar;
+                    gridText = window.DEMO_DATA.grid;
+                } else {
+                    throw fetchError;
+                }
             }
-            
-            const solarText = await solarResponse.text();
-            const gridText = await gridResponse.text();
             
             // Process demo data
             this.loadDemoData(solarText, 'solar');

@@ -2,7 +2,7 @@
 
 **Battery Energy Capacity Optimization and Economics Benefit Analysis** - An open-source, browser-based tool for analyzing solar + battery storage systems with advanced optimization features.
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/sztistvan/BEES_Analytics/releases)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/sztistvan/BESS-Analytics/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![JavaScript](https://img.shields.io/badge/javascript-ES6+-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Plotly](https://img.shields.io/badge/plotly.js-2.27.0-purple.svg)](https://plotly.com/javascript/)
@@ -233,10 +233,10 @@ BEES_Analytics/
 
 ```bash
 # Clone the repository
-git clone https://github.com/sztistvan/BEES_Analytics.git
+git clone https://github.com/sztistvan/BESS-Analytics.git
 
 # Navigate to directory
-cd BEES_Analytics
+cd BESS-Analytics
 
 # Open in browser (no build step!)
 # On Windows:
@@ -249,7 +249,12 @@ open index.html
 xdg-open index.html
 ```
 
-**That's it!** No `npm install`, no compilation, no server needed.
+**That's it!** No `npm install`, no compilation, no server needed. Double-clicking `index.html` works, including the **Load Demo Scenarios** button (the demo data is bundled in `data/demo_data.js`).
+
+> **Notes:**
+> - Charts load Plotly from a CDN, so an internet connection is required.
+> - If you edit the demo CSV files in `data/`, regenerate the bundled copy: `powershell -File tools/build_demo_data.ps1`
+> - Optionally, you can serve the folder instead (e.g. `python -m http.server 8000`, then open http://localhost:8000).
 
 ### 🧪 Testing
 
@@ -335,8 +340,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### 📧 Contact & Support
 
 - **GitHub**: [@sztistvan](https://github.com/sztistvan)
-- **Issues**: [GitHub Issues](https://github.com/sztistvan/BEES_Analytics/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/sztistvan/BEES_Analytics/discussions) 
+- **Issues**: [GitHub Issues](https://github.com/sztistvan/BESS-Analytics/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/sztistvan/BESS-Analytics/discussions) 
 
 ### 📊 Citation
 
@@ -347,7 +352,7 @@ If you use this tool in research, please cite:
   author = {István Szatmári},
   title = {BEES Analytics: Battery Energy Economics Simulator},
   year = {2026},
-  url = {https://github.com/sztistvan/BEES_Analytics},
+  url = {https://github.com/sztistvan/BESS-Analytics},
   version = {1.1.0}
 }
 ```
@@ -553,16 +558,20 @@ Tekintsd meg az adatokat különböző időskálákon a jobb betekintésért:
 
 ```bash
 # Repository klónozása
-git clone https://github.com/sztistvan/BEES_Analytics.git
+git clone https://github.com/sztistvan/BESS-Analytics.git
 
 # Navigálj a könyvtárba
-cd BEES_Analytics
+cd BESS-Analytics
 
 # Nyisd meg böngészőben (nincs build lépés!)
 start index.html
 ```
 
-**Ennyi!** Nincs `npm install`, nincs fordítás, nincs szerver szükséges.
+**Ennyi!** Nincs `npm install`, nincs fordítás, nincs szerver szükséges. Az `index.html` dupla kattintással is megnyitható, a **Load Demo Scenarios** gomb is működik (a demo adatok a `data/demo_data.js` fájlban vannak mellékelve).
+
+> **Megjegyzések:**
+> - A diagramok a Plotly-t CDN-ről töltik be, ezért internetkapcsolat szükséges.
+> - Ha módosítod a `data/` mappa demo CSV fájljait, generáld újra a mellékelt másolatot: `powershell -File tools/build_demo_data.ps1`
 
 ### 📱 Böngésző Támogatás
 
@@ -610,8 +619,8 @@ Ez a projekt MIT licenc alatt van - részletekért lásd a [LICENSE](LICENSE) f�
 ### 📧 Kapcsolat & Támogatás
 
 - **GitHub**: [@sztistvan](https://github.com/sztistvan)
-- **Hibák**: [GitHub Issues](https://github.com/sztistvan/BEES_Analytics/issues)
-- **Beszélgetések**: [GitHub Discussions](https://github.com/sztistvan/BEES_Analytics/discussions)
+- **Hibák**: [GitHub Issues](https://github.com/sztistvan/BESS-Analytics/issues)
+- **Beszélgetések**: [GitHub Discussions](https://github.com/sztistvan/BESS-Analytics/discussions)
 
 ---
 
