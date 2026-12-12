@@ -215,7 +215,7 @@ BEES_Analytics/
 ├── data/
 │   ├── solar_power_15min.csv          # Demo solar data
 │   └── grid_meter_energy_15_min.csv   # Demo grid data
-├── docs/                   # (reserved for future use)
+├── docs/                   # Technical documentation (architecture, simulation, data & local running)
 ├── local_docs/            # Implementation notes and planning docs
 ├── README.md              # This file
 ├── RELEASE_NOTES_v1.0.0.md  # Initial release notes
