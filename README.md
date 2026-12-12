@@ -1,6 +1,6 @@
-# BEES Analytics 🔋⚡
+# BESS Analytics 🔋⚡
 
-**Battery Energy Capacity Optimization and Economics Benefit Analysis** - An open-source, browser-based tool for analyzing solar + battery storage systems with advanced optimization features.
+**BESS** stands for **Battery Energy Storage System**, the standard industry term for a battery installation that stores electricity (for example from solar panels) and releases it later. **BESS Analytics** is an open-source, browser-based tool for sizing a BESS (battery capacity optimization) and analyzing its economic benefit next to a solar system, with advanced optimization features.
 
 [![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/sztistvan/BESS-Analytics/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -19,7 +19,7 @@
 
 ### 📖 Description
 
-**BEES Analytics** helps solar homeowners, energy consultants, and system designers determine the optimal battery capacity based on high-resolution 15-minute data. 
+**BESS Analytics** helps solar homeowners, energy consultants, and system designers determine the optimal battery capacity based on high-resolution 15-minute data. 
 
 **Key Features:**
 - 🔋 **Battery Simulation Engine** with realistic charging/discharging physics
@@ -45,7 +45,7 @@
 
 ### 🚀 Live Demo
 
-**[Try BEES Analytics Now →](https://sztistvan.github.io/BESS-Analytics/)**
+**[Try BESS Analytics Now →](https://sztistvan.github.io/BESS-Analytics/)**
 
 No installation needed - just open in your browser!
 
@@ -201,7 +201,7 @@ Comprehensive year-based analysis with monthly breakdown and financial tracking:
 ### 📂 Project Structure
 
 ```
-BEES_Analytics/
+BESS-Analytics/
 ├── index.html              # Main application file
 ├── style.css               # Dark theme styling
 ├── js/
@@ -348,9 +348,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 If you use this tool in research, please cite:
 
 ```bibtex
-@software{bees_analytics_2026,
+@software{bess_analytics_2026,
   author = {István Szatmári},
-  title = {BEES Analytics: Battery Energy Economics Simulator},
+  title = {BESS Analytics: Battery Energy Storage System Capacity Optimization and Economics Analysis},
   year = {2026},
   url = {https://github.com/sztistvan/BESS-Analytics},
   version = {1.1.0}
@@ -364,7 +364,9 @@ If you use this tool in research, please cite:
 
 ### 📖 Leírás
 
-A **BEES Analytics** segít a napelemes rendszertulajdonosoknak, energetikai tanácsadóknak és rendszertervezőknek meghatározni az optimális akkumulátor kapacitást 15 perces felbontású adatok alapján.
+A **BESS** a **Battery Energy Storage System** (akkumulátoros energiatároló rendszer) rövidítése, amely az ipar szabványos kifejezése az áramot (pl. napelemből) tároló és később visszaadó akkumulátoros rendszerekre.
+
+A **BESS Analytics** segít a napelemes rendszertulajdonosoknak, energetikai tanácsadóknak és rendszertervezőknek meghatározni az optimális akkumulátor kapacitást 15 perces felbontású adatok alapján.
 
 **Főbb funkciók:**
 - 🔋 **Akkumulátor Szimulációs Motor** valósághű töltési/kisütési fizikával
@@ -390,7 +392,7 @@ A **BEES Analytics** segít a napelemes rendszertulajdonosoknak, energetikai tan
 
 ### 🚀 Élő Demó
 
-**[Próbáld ki a BEES Analytics-ot most →](https://sztistvan.github.io/BEES_Analytics/)**
+**[Próbáld ki a BESS Analytics-ot most →](https://sztistvan.github.io/BESS-Analytics/)**
 
 Nem kell telepíteni - csak nyisd meg a böngésződben!
 

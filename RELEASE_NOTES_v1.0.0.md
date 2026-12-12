@@ -1,4 +1,4 @@
-# 🎉 BEES Analytics v1.0.0 - Initial Release
+# 🎉 BESS Analytics v1.0.0 - Initial Release
 
 **Release Date:** February 6, 2026
 
@@ -134,10 +134,10 @@ All charts built with **Plotly.js 2.27.0** featuring:
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/BEES_Analytics.git
+git clone https://github.com/sztistvan/BESS-Analytics.git
 
 # Navigate to directory
-cd BEES_Analytics
+cd BESS-Analytics
 
 # Open index.html in your browser
 # No build step required!

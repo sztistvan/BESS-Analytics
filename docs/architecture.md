@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-BEES Analytics helps size a home/commercial battery for a solar installation. Given two
+BESS Analytics helps size a home/commercial battery for a solar installation. Given two
 15-minute time series (solar production and grid import/export) it:
 
 1. merges them onto one timeline,
@@ -18,7 +18,7 @@ BEES Analytics helps size a home/commercial battery for a solar installation. Gi
 | Language | JavaScript (ES6+) | Classic `<script>` tags, global objects; **no modules, no bundler, no transpiler** |
 | Markup / style | HTML5, CSS3 | One `index.html`, one `style.css` (dark theme, CSS variables, 4 responsive breakpoints) |
 | Charts | Plotly.js 2.27.0 | Loaded from `https://cdn.plot.ly/plotly-2.27.0.min.js` |
-| Persistence | `localStorage` | Only the help-modal language (`beesAnalyticsHelpLang`). No simulation data is stored |
+| Persistence | `localStorage` | Only the help-modal language (`bessAnalyticsHelpLang`). No simulation data is stored |
 | File input | `FileReader` API | CSV is read in the browser; nothing is uploaded |
 | Demo data | `fetch()` with a JS-global fallback | See [data-and-running-locally.md](data-and-running-locally.md) |
 | Hosting | GitHub Pages (static) | Branch `main`, root folder |

@@ -32,14 +32,12 @@ unclear and need a decision from the maintainer.
 2. **README roadmap** lists "v1.1.0 (Planned)" although v1.1.0 is already released.
 3. **Optimization curve capacity range.** The main README says "Capacity 0-200 kWh" for the battery
    input, but the HTML input allows `max="5000"` while the yearly input allows `max="200"`.
-4. **Footer/links.** The repo is `sztistvan/BESS-Analytics` while the product and several docs are
-   named "BEES Analytics" (the `localStorage` key is `beesAnalyticsHelpLang`).
+4. **Naming.** The product is named BESS (Battery Energy Storage System) everywhere; only the local
+   project folder is still called `BEES_Analytics` (the remote repo is `sztistvan/BESS-Analytics`).
 5. The README says "Battery Parameters: Max Charge Power" etc.; the UI labels are "Max Charge Rate (kW)".
 
 ## Open questions
 
-- **?** Is the naming BESS (Battery Energy Storage System, used in the page title and repo) or
-  BEES (used in the README and release notes) the official one? The docs use BEES as in the README.
 - **?** Should the pricing parameters (tier prices, tier limit, export price) become editable
   inputs, since the README already promises them?
 - **?** For the yearly report, the README says it uses "cumulative tier tracking". The code runs one

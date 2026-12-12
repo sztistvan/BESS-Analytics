@@ -1,4 +1,4 @@
-# 📚 BEES Analytics v1.1.0 - Documentation Update & Feature Visibility
+# 📚 BESS Analytics v1.1.0 - Documentation Update & Feature Visibility
 
 **Release Date:** February 10, 2026
 
@@ -8,7 +8,7 @@ This release updates documentation to reflect features that were implemented in 
 
 ## 🎯 Release Focus
 
-**Documentation Completeness** - Ensuring all implemented features are properly documented so users can discover and utilize the full capabilities of BEES Analytics.
+**Documentation Completeness** - Ensuring all implemented features are properly documented so users can discover and utilize the full capabilities of BESS Analytics.
 
 ---
 
@@ -30,7 +30,7 @@ A comprehensive year-based analysis tool providing monthly breakdown of solar se
   - 📥 Download CSV (complete data with metadata)
 - **Financial Tracking**: Cumulative tier tracking for accurate utility bill modeling
 
-**Why It Matters**: This is the most substantial analysis feature in BEES Analytics, perfect for annual ROI calculations and professional client reports. Essential for consultants and homeowners planning battery investments.
+**Why It Matters**: This is the most substantial analysis feature in BESS Analytics, perfect for annual ROI calculations and professional client reports. Essential for consultants and homeowners planning battery investments.
 
 #### 2. **Time Aggregation Controls (15min/Daily/Monthly)**
 *Already implemented in v1.0.0, now fully documented*
@@ -210,7 +210,7 @@ If you find features that need better documentation:
 2. Submit a pull request with documentation improvements
 3. Suggest examples or use cases that would help other users
 
-### Building on BEES Analytics
+### Building on BESS Analytics
 Documentation now provides clearer guidance for:
 - Understanding the codebase structure
 - Identifying extension points
@@ -243,12 +243,12 @@ Special thanks to early adopters who provided feedback highlighting the need for
 
 ## 📧 Support
 
-- **Documentation Questions**: [GitHub Discussions](https://github.com/sztistvan/BEES_Analytics/discussions)
-- **Bug Reports**: [GitHub Issues](https://github.com/sztistvan/BEES_Analytics/issues)
-- **Feature Requests**: [GitHub Issues](https://github.com/sztistvan/BEES_Analytics/issues)
+- **Documentation Questions**: [GitHub Discussions](https://github.com/sztistvan/BESS-Analytics/discussions)
+- **Bug Reports**: [GitHub Issues](https://github.com/sztistvan/BESS-Analytics/issues)
+- **Feature Requests**: [GitHub Issues](https://github.com/sztistvan/BESS-Analytics/issues)
 
 ---
 
-**BEES Analytics v1.1.0** - Making powerful features visible and accessible
+**BESS Analytics v1.1.0** - Making powerful features visible and accessible
 
 **Made with ☀️ and ⚡ for the solar energy community**

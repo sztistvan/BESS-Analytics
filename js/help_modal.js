@@ -298,7 +298,7 @@ const HelpModal = {
      */
     saveLanguagePreference(lang) {
         try {
-            localStorage.setItem('beesAnalyticsHelpLang', lang);
+            localStorage.setItem('bessAnalyticsHelpLang', lang);
             console.log('Language preference saved:', lang);
         } catch (e) {
             console.warn('Could not save language preference:', e);
@@ -310,7 +310,7 @@ const HelpModal = {
      */
     loadPreferredLanguage() {
         try {
-            const saved = localStorage.getItem('beesAnalyticsHelpLang');
+            const saved = localStorage.getItem('bessAnalyticsHelpLang');
             if (saved && (saved === 'en' || saved === 'hu')) {
                 this.currentLanguage = saved;
                 console.log('Loaded language preference:', saved);

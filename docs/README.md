@@ -1,7 +1,7 @@
-# BEES Analytics - Technical Documentation
+# BESS Analytics - Technical Documentation
 
-Technical documentation for developers and maintainers of BEES Analytics (Battery Energy
-capacity optimization and Economics benefit analysis). For end-user instructions see the
+Technical documentation for developers and maintainers of BESS Analytics (BESS = Battery Energy
+Storage System: capacity optimization and economic benefit analysis). For end-user instructions see the
 [project README](../README.md) or the in-app **Help** button.
 
 | Document | Contents |
@@ -21,7 +21,7 @@ capacity optimization and Economics benefit analysis). For end-user instructions
 ## Repository layout
 
 ```
-BEES_Analytics/
+BESS-Analytics/
 ├── index.html              # Single page: markup, help modal content, script includes
 ├── style.css               # Dark theme + responsive breakpoints (768 / 600 / 480 / 375 px)
 ├── js/
