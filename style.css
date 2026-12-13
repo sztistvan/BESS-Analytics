@@ -1648,3 +1648,163 @@ footer {
         padding: 0.4rem 0.5rem;
     }
 }
+
+/* ===== Energy Explorer ===== */
+.explorer-outdated {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid #fbbf24;
+    color: #fbbf24;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+}
+
+.explorer-nav {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.explorer-period {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+.explorer-period-label {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.explorer-arrow {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 2px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.explorer-arrow:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.explorer-arrow:disabled {
+    color: #5a6570;
+    cursor: not-allowed;
+}
+
+.explorer-mode {
+    width: 150px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.explorer-empty {
+    text-align: center;
+    padding: 60px 0;
+    color: #8b949e;
+}
+
+.explorer-hint {
+    text-align: center;
+    color: #8b949e;
+    font-size: 0.85rem;
+    margin: 6px 0 14px;
+}
+
+.explorer-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.explorer-tile {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.explorer-tile-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.explorer-tile-icon {
+    margin-right: 8px;
+}
+
+.explorer-tile-pct {
+    margin-left: 8px;
+    color: #4ade80;
+    font-size: 0.95rem;
+}
+
+.explorer-tile-label {
+    color: #8b949e;
+    font-size: 0.9rem;
+    margin-top: 2px;
+}
+
+.explorer-selected {
+    background-color: var(--card-bg);
+    border: 1px solid var(--accent-color);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.explorer-selected-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.explorer-selected-value span {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #8b949e;
+}
+
+.explorer-costs {
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .explorer-nav {
+        flex-direction: column;
+    }
+
+    .explorer-mode {
+        width: 100%;
+    }
+}
+
+.ex-svg { display: block; }
+.ex-node { cursor: pointer; outline: none; }
+.ex-node:focus-visible rect:first-child { stroke: #fff; stroke-width: 2; }
+.ex-chip { font-size: 11px; font-weight: 700; fill: #1a1f2b; letter-spacing: 0.4px; }
+.ex-val { font-size: 22px; font-weight: 700; fill: #14171f; }
+.ex-unit { font-size: 12px; fill: #14171f; }
+.ex-small { font-size: 12px; fill: #14171f; }
+.ex-smallval { font-size: 15px; font-weight: 700; }
+.ex-pct { font-size: 12px; font-weight: 700; fill: #e6edf3; opacity: 0.9; pointer-events: none; }

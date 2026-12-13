@@ -113,6 +113,36 @@ parameters from the UI. It runs sequentially, updating a progress bar between ru
 plots import or export reduction (%) with estimated savings as labels. The result can be
 exported as CSV.
 
+## 6b. Energy Explorer (`js/energy_explorer.js`)
+
+Sankey diagram and tiles for a navigable period (Day / Week / Month / Year / Lifetime) of the
+**last battery simulation**. Weeks start on Monday; partial periods at the edges of the data
+are simply the rows that exist. Capacity 0 gives the "no battery" picture.
+
+Flows per 15-minute row (kWh, summed over the period):
+
+| Flow | Value |
+|---|---|
+| Solar -> Battery | charge - charging loss |
+| Solar -> Losses | charging loss |
+| Solar -> Grid | `gridExportWithBattery` |
+| Solar -> Load | `max(0, solar - charge - export)` |
+| Battery -> Load | discharge - discharging loss |
+| Battery -> Losses | discharging loss |
+| Grid -> Load | `gridImportWithBattery` |
+
+Node values are the sums of their links, so sources (Solar + Grid + Battery discharged) always
+equal sinks (Load + Grid export + Battery stored + Losses). Because Load is derived from the
+links, Solar can exceed the measured production by a fraction of a percent where the grid
+meter reports more export than the solar meter produced.
+
+**Cost tiles.** `calculateFinancialSavings` also returns the cost of every interval
+(`baselineCostPerInterval`, `batteryCostPerInterval`). The Tier1 position is cumulative over
+the whole simulation, so period costs add up exactly to the headline totals.
+
+The section is marked as outdated when the battery inputs or the locked period change after a run
+(`App.getSimulationSignature`).
+
 ## 7. Yearly analysis (`js/yearly_analysis.js`)
 
 - **Year eligibility:** a year appears in the dropdown only if data starts and ends

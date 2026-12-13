@@ -14,6 +14,7 @@ const App = {
     simulationEndDate: null,
     // Store current simulation results for energy flow chart
     currentSimulationResults: null,
+    lastRunSignature: null,
     // Track if energy flow toggle listeners are attached
     energyFlowListenersAttached: false,
     // Track if overview toggle listeners are attached
@@ -117,6 +118,13 @@ const App = {
                 this.lockSimulationRange();
                 this.filterAndRender();
             });
+        }
+
+        // Mark the Energy Explorer as outdated when battery settings change after a run
+        const batteryConfigSection = document.getElementById('batteryConfigSection');
+        if (batteryConfigSection) {
+            ['input', 'change'].forEach(evt =>
+                batteryConfigSection.addEventListener(evt, () => this.checkExplorerOutdated()));
         }
 
         // Listen for preset button clicks
@@ -644,6 +652,7 @@ const App = {
             
             // Update the display in Battery Configuration section
             this.updateSimulationRangeDisplay();
+            this.checkExplorerOutdated();
         }
     },
 
@@ -854,9 +863,29 @@ const App = {
 
         // Show results section
         document.getElementById('simulationResults').style.display = 'block';
+
+        // Energy Explorer (needs a visible container to size the Sankey)
+        this.lastRunSignature = this.getSimulationSignature();
+        EnergyExplorer.setData(results);
         
         // Scroll to results
         document.getElementById('simulationResults').scrollIntoView({ behavior: 'smooth' });
+    },
+
+    /**
+     * Snapshot of everything the simulation result depends on (battery inputs + locked period).
+     * Compared after the run to tell whether the Energy Explorer shows outdated results.
+     */
+    getSimulationSignature() {
+        const ids = ['batteryCapacity', 'chargeEfficiency', 'dischargeEfficiency', 'maxChargeRate',
+            'maxDischargeRate', 'minSoc', 'maxSoc', 'inverterMode', 'currency'];
+        const values = ids.map(id => document.getElementById(id).value);
+        return JSON.stringify([values, this.simulationStartDate, this.simulationEndDate]);
+    },
+
+    checkExplorerOutdated() {
+        if (!this.lastRunSignature) return;
+        EnergyExplorer.setOutdated(this.getSimulationSignature() !== this.lastRunSignature);
     },
 
     /**

@@ -141,7 +141,7 @@ const BatterySimulation = {
             // Store simulated data point
             simulatedData.push({
                 ...point,
-                batterySocPercent: (socKwh / this.config.capacityKwh) * 100,
+                batterySocPercent: this.config.capacityKwh > 0 ? (socKwh / this.config.capacityKwh) * 100 : 0,
                 batterySocKwh: socKwh,
                 batteryChargeKw: batteryChargeKw,
                 batteryDischargeKw: batteryDischargeKw,
@@ -287,7 +287,9 @@ const BatterySimulation = {
         const exportPrice = prices.exportPrice;
 
         // Helper function to calculate cost with tier boundaries
-        const calculateCost = (gridImportPerInterval, gridExportPerInterval) => {
+        // When perInterval is given, the cost of every interval is pushed into it
+        // (cumulative tier position is kept across the whole run, so the parts add up to the total)
+        const calculateCost = (gridImportPerInterval, gridExportPerInterval, perInterval) => {
             let totalCost = 0;
             let cumulativeImport = 0;
 
@@ -317,6 +319,7 @@ const BatterySimulation = {
                 const intervalExportRevenue = exportKwh * exportPrice;
 
                 totalCost += (intervalImportCost - intervalExportRevenue);
+                if (perInterval) perInterval.push(intervalImportCost - intervalExportRevenue);
                 cumulativeImport += importKwh;
             }
 
@@ -332,14 +335,18 @@ const BatterySimulation = {
         const batteryExports = data.map(point => point.gridExportWithBattery);
 
         // Calculate costs
-        const baselineCost = calculateCost(baselineImports, baselineExports);
-        const batteryCost = calculateCost(batteryImports, batteryExports);
+        const baselineCostPerInterval = [];
+        const batteryCostPerInterval = [];
+        const baselineCost = calculateCost(baselineImports, baselineExports, baselineCostPerInterval);
+        const batteryCost = calculateCost(batteryImports, batteryExports, batteryCostPerInterval);
         const totalSavings = baselineCost - batteryCost;
         const savingsPercent = baselineCost > 0 ? (totalSavings / baselineCost) * 100 : 0;
 
         return {
             baselineCost: baselineCost,
             batteryCost: batteryCost,
+            baselineCostPerInterval: baselineCostPerInterval,
+            batteryCostPerInterval: batteryCostPerInterval,
             totalSavings: totalSavings,
             savingsPercent: savingsPercent,
             currency: this.config.currency,

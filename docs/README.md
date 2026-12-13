@@ -29,6 +29,7 @@ BESS-Analytics/
 │   ├── csv_handler.js      # CSV validation and parsing (universal timestamps)
 │   ├── data_merger.js      # Merge solar + grid by timestamp; daily/monthly aggregation
 │   ├── simulation.js       # Battery model, metrics, tiered cost calculation
+│   ├── energy_explorer.js  # Energy Explorer: period navigator, Sankey, summary and cost tiles
 │   ├── yearly_analysis.js  # Year picker, monthly breakdown, tables, charts, exports
 │   ├── visualizer.js       # Plotly chart rendering (overview, energy flow, optimization curve)
 │   └── help_modal.js       # Bilingual (EN/HU) tabbed help modal
