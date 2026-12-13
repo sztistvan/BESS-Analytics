@@ -15,6 +15,12 @@ ssh*
 # backup directories
 backups/
 
+# Data files
+/data/*
+!/data/demo_data.js
+!/data/grid_meter_energy_15_min.csv
+!/data/solar_power_15min.csv
+
 # GitHub related
 .github/
 
