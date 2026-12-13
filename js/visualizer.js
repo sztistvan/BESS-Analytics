@@ -302,13 +302,13 @@ const Visualizer = {
         // Trace 6: Battery SOC (solid purple, right axis) - always line to avoid covering other bars
         const batterySocTrace = {
             x: timestamps,
-            y: aggregatedSimData.map(d => d.batterySocKwh),
+            y: aggregatedSimData.map(d => d.batterySocPercent),
             name: 'Battery SOC',
             type: 'scatter',
             mode: 'lines',
             line: { color: '#a855f7', width: 2 },
             yaxis: 'y2',
-            hovertemplate: '<b>Battery SOC</b><br>%{y:.2f} kWh<extra></extra>'
+            hovertemplate: '<b>Battery SOC</b><br>%{y:.1f} %<extra></extra>'
         };
 
         const layout = {
@@ -333,7 +333,9 @@ const Visualizer = {
                 side: 'left'
             },
             yaxis2: {
-                title: 'Battery SOC (kWh)',
+                title: 'Battery SOC (%)',
+                range: [0, 100],
+                fixedrange: true,
                 overlaying: 'y',
                 side: 'right',
                 gridcolor: 'transparent',
