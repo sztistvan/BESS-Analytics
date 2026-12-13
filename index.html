@@ -131,6 +131,11 @@
                 </div>
                 
                 <div class="config-item">
+                    <label for="initialSoc">Initial SOC (%):</label>
+                    <input type="number" id="initialSoc" min="0" max="100" step="1" value="0">
+                </div>
+                
+                <div class="config-item">
                     <label for="inverterMode">Inverter Mode:</label>
                     <select id="inverterMode">
                         <option value="asymmetric" selected>Asymmetric</option>
@@ -756,6 +761,7 @@
                                 <ul>
                                     <li><strong>Min SOC:</strong> Minimum allowed state of charge (typical: 10-20%)</li>
                                     <li><strong>Max SOC:</strong> Maximum allowed state of charge (typical: 85-95%)</li>
+                                    <li><strong>Initial SOC:</strong> Charge level of the battery at the start of the simulation (default: 0%). If it is below Min SOC, the battery cannot discharge until it has been charged above Min SOC</li>
                                     <li><strong>Purpose:</strong> Extends battery lifespan and prevents damage</li>
                                 </ul>
                             </div>
@@ -809,6 +815,7 @@
                                 <ul>
                                     <li><strong>Min SOC:</strong> Minimálisan megengedett töltöttség (tipikus: 10-20%)</li>
                                     <li><strong>Max SOC:</strong> Maximálisan megengedett töltöttség (tipikus: 85-95%)</li>
+                                    <li><strong>Kezdő SOC:</strong> Az akkumulátor töltöttsége a szimuláció kezdetén (alapértelmezett: 0%). Ha a Min SOC alatt van, az akkumulátor addig nem merül, amíg a Min SOC fölé nem töltődik</li>
                                     <li><strong>Cél:</strong> Növeli az élettartamot és véd a károsodástól</li>
                                 </ul>
                             </div>

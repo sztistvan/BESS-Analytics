@@ -110,6 +110,7 @@ No file preparation needed - demo data includes realistic solar and grid pattern
 - **Max Charge Power (kW)**: Maximum charging rate
 - **Max Discharge Power (kW)**: Maximum discharging rate
 - **Min/Max SOC (%)**: Operating range (typical: 10-90%)
+- **Initial SOC (%)**: Battery level at the start of the simulation (default: 0%)
 
 #### Navigation Controls
 - **Preset Buttons**: Week (last 7 days, Monday start), Month (30 days), Year (365 days), Full Range
@@ -457,6 +458,7 @@ Nincs szükség fájl előkészítésre - a demo adatok valós telepítésből s
 - **Max Töltési Teljesítmény (kW)**: Maximális töltési sebesség
 - **Max Kisütési Teljesítmény (kW)**: Maximális kisütési sebesség
 - **Min/Max SOC (%)**: Működési tartomány (tipikus: 10-90%)
+- **Kezdő SOC (%)**: Az akkumulátor töltöttsége a szimuláció kezdetén (alapértelmezett: 0%)
 
 #### Navigációs Vezérlők
 - **Előre Beállított Gombok**: Hét (utolsó 7 nap, hétfő kezdéssel), Hónap (30 nap), Év (365 nap), Teljes Tartomány

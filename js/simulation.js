@@ -12,6 +12,7 @@ const BatterySimulation = {
         maxDischargeRateKw: 5,
         minSocPercent: 10,
         maxSocPercent: 90,
+        initialSocPercent: 0, // battery level at the start of the simulation
         inverterMode: 'asymmetric', // 'asymmetric' | 'symmetric'
         currency: 'HUF', // 'HUF' | 'EUR'
         pricing: {
@@ -36,7 +37,7 @@ const BatterySimulation = {
      * @returns {Object} { simulatedData: Array, metrics: Object }
      */
     simulate(mergedData) {
-        let socKwh = this.config.capacityKwh * (this.config.minSocPercent / 100);
+        let socKwh = this.config.capacityKwh * (this.config.initialSocPercent / 100);
         const simulatedData = [];
         
         // Calculate before metrics (baseline without battery)
@@ -362,6 +363,10 @@ const BatterySimulation = {
     setConfig(newConfig) {
         this.config = { ...this.config, ...newConfig };
         
+        // Initial SOC must be a number between 0 and 100 (an empty field counts as 0)
+        const initialSoc = Number(this.config.initialSocPercent);
+        this.config.initialSocPercent = Number.isFinite(initialSoc) ? Math.min(100, Math.max(0, initialSoc)) : 0;
+
         // Validate efficiency values
         if (this.config.chargeEfficiency > 1 || this.config.chargeEfficiency <= 0) {
             console.warn('chargeEfficiency must be between 0 and 1');

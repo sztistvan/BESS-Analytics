@@ -22,12 +22,15 @@ Solar energy per interval = `productionKw * 0.25`.
 | `dischargeEfficiency` | 0.92 | Discharge Efficiency (%) |
 | `maxChargeRateKw` / `maxDischargeRateKw` | 5 / 5 | Max Charge / Discharge Rate (kW) |
 | `minSocPercent` / `maxSocPercent` | 10 / 90 | Min / Max SOC (%) |
+| `initialSocPercent` | 0 | Initial SOC (%): battery level at the start of the run |
 | `inverterMode` | `asymmetric` | Inverter Mode |
 | `currency` | `HUF` | Currency |
 | `pricing` | see section 5 | **no UI, edit in code** |
 
 `setConfig` rejects efficiencies outside `(0, 1]` and falls back to the defaults.
-The battery starts the simulation at its minimum SOC.
+`setConfig` clamps `initialSocPercent` to 0-100 (an empty field counts as 0). The battery starts the
+simulation at `initialSocPercent` of its capacity, even when that is below Min SOC; it then cannot
+discharge until it has charged above Min SOC (the discharge headroom is `max(0, soc - minSoc)`).
 
 ## 3. Interval algorithm
 

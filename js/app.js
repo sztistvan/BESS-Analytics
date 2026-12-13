@@ -841,6 +841,7 @@ const App = {
             maxDischargeRateKw: parseFloat(document.getElementById('maxDischargeRate').value),
             minSocPercent: parseFloat(document.getElementById('minSoc').value),
             maxSocPercent: parseFloat(document.getElementById('maxSoc').value),
+            initialSocPercent: parseFloat(document.getElementById('initialSoc').value),
             inverterMode: document.getElementById('inverterMode').value,
             currency: document.getElementById('currency').value
         };
@@ -878,7 +879,7 @@ const App = {
      */
     getSimulationSignature() {
         const ids = ['batteryCapacity', 'chargeEfficiency', 'dischargeEfficiency', 'maxChargeRate',
-            'maxDischargeRate', 'minSoc', 'maxSoc', 'inverterMode', 'currency'];
+            'maxDischargeRate', 'minSoc', 'maxSoc', 'initialSoc', 'inverterMode', 'currency'];
         const values = ids.map(id => document.getElementById(id).value);
         return JSON.stringify([values, this.simulationStartDate, this.simulationEndDate]);
     },
@@ -1275,6 +1276,7 @@ const App = {
                 maxDischargeRateKw: parseFloat(document.getElementById('maxDischargeRate').value),
                 minSocPercent: parseFloat(document.getElementById('minSoc').value),
                 maxSocPercent: parseFloat(document.getElementById('maxSoc').value),
+                initialSocPercent: parseFloat(document.getElementById('initialSoc').value),
                 inverterMode: document.getElementById('inverterMode').value,
                 currency: document.getElementById('currency').value
             };
