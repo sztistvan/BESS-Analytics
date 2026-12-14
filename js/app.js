@@ -228,8 +228,8 @@ const App = {
                 const year = parseInt(document.getElementById('yearSelect').value);
                 const capacity = parseFloat(document.getElementById('yearlyBatteryCapacity').value);
                 
-                if (!year || isNaN(capacity) || capacity <= 0) {
-                    alert('Please select a valid year and enter a positive battery capacity.');
+                if (!year || isNaN(capacity) || capacity < 0) {
+                    alert('Please select a valid year and enter a battery capacity of 0 or more.');
                     return;
                 }
                 

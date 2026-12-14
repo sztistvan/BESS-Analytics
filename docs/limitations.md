@@ -41,7 +41,7 @@ unclear and need a decision from the maintainer.
 1. **Pricing is not editable in the UI.** Prices and the Tier 1 limit are hard-coded in
    `BatterySimulation.config.pricing` (`js/simulation.js`); the only financial input is the currency.
 2. **Capacity ranges differ by place.** The battery capacity input allows 0-5000 kWh, the optimization
-   curve uses fixed points between 0 and 200 kWh, and the yearly capacity must be above 0 and at most 200 kWh.
+   curve uses fixed points between 0 and 200 kWh, and the yearly capacity input allows 0-200 kWh (0 = no battery).
 
 ## Open questions
 
