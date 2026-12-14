@@ -477,6 +477,7 @@
                                                         <li><code>YYYY-MM-DD HH:mm</code> (e.g., 2024-10-01 14:30)</li>
                                                         <li><code>M/D/YYYY H:mm</code> (e.g., 1/1/2024 0:15)</li>
                                                         <li><code>YYYY.MM.DD. HH:mm</code> (e.g., 2024.10.01. 14:30)</li>
+                                                        <li><code>DD/MM/YYYY HH:mm</code> or <code>DD.MM.YYYY HH:mm</code> (day first, e.g., 31/12/2024 14:30)</li>
                                                     </ul>
                                                 </li>
                                             </ul>
@@ -499,6 +500,7 @@
                                                         <li><code>YYYY-MM-DD HH:mm</code></li>
                                                         <li><code>M/D/YYYY H:mm</code></li>
                                                         <li><code>YYYY.MM.DD. HH:mm</code></li>
+                                                        <li><code>DD/MM/YYYY HH:mm</code> or <code>DD.MM.YYYY HH:mm</code></li>
                                                     </ul>
                                                 </li>
                                             </ul>
@@ -514,9 +516,16 @@
                                     <li>✓ Different date formats (ISO, US, EU styles)</li>
                                     <li>✓ Mixed formats between solar and grid files</li>
                                     <li>✓ Various separator styles (dash, slash, dot)</li>
-                                    <li>✓ 12-hour (AM/PM) or 24-hour time formats</li>
+                                    <li>✓ Day-first dates (31/12/2024): the order is detected from the whole file</li>
                                 </ul>
-                                <p style="margin-top: 8px;"><em>Just ensure your timestamps are consistent within each file and represent 15-minute intervals.</em></p>
+                                <p style="margin-top: 8px;"><strong>How the order is detected:</strong> if a first number is above 12 the file is day-first; if a second number is above 12 it is month-first. If every value is 12 or lower, the order cannot be known: dates are read month-first and a warning is shown.</p>
+                                <p style="margin-top: 8px;"><strong>Notes:</strong></p>
+                                <ul style="margin-top: 5px;">
+                                    <li>Columns are read <strong>by position</strong>; header names are ignored. The delimiter (<code>,</code> or <code>;</code>) is detected and a decimal comma is accepted.</li>
+                                    <li>Every row is treated as exactly 15 minutes. Make sure your timestamps are consistent within each file and 15 minutes apart.</li>
+                                    <li>After loading, a summary appears under the file buttons (rows, period, step) with warnings for skipped rows, a step other than 15 minutes, gaps, ambiguous dates, or files covering different periods.</li>
+                                    <li>A time that exists in only one file counts as 0 in the other, so choose a range covered by both files.</li>
+                                </ul>
                             </div>
                             
                             <h3 style="margin-top: 30px;">📊 Try Demo Data</h3>
@@ -546,6 +555,7 @@
                                                         <li><code>ÉÉÉÉ-HH-NN ÓÓ:pp</code> (pl. 2024-10-01 14:30)</li>
                                                         <li><code>H/N/ÉÉÉÉ Ó:pp</code> (pl. 1/1/2024 0:15)</li>
                                                         <li><code>ÉÉÉÉ.HH.NN. ÓÓ:pp</code> (pl. 2024.10.01. 14:30)</li>
+                                                        <li><code>NN/HH/ÉÉÉÉ ÓÓ:pp</code> vagy <code>NN.HH.ÉÉÉÉ ÓÓ:pp</code> (nappal kezdődő, pl. 31/12/2024 14:30)</li>
                                                     </ul>
                                                 </li>
                                             </ul>
@@ -568,6 +578,7 @@
                                                         <li><code>ÉÉÉÉ-HH-NN ÓÓ:pp</code></li>
                                                         <li><code>H/N/ÉÉÉÉ Ó:pp</code></li>
                                                         <li><code>ÉÉÉÉ.HH.NN. ÓÓ:pp</code></li>
+                                                        <li><code>NN/HH/ÉÉÉÉ ÓÓ:pp</code> vagy <code>NN.HH.ÉÉÉÉ ÓÓ:pp</code></li>
                                                     </ul>
                                                 </li>
                                             </ul>
@@ -583,9 +594,16 @@
                                     <li>✓ Különböző dátum formátumokat (ISO, US, EU stílusok)</li>
                                     <li>✓ Eltérő formátumokat napelemes és hálózati fájlok között</li>
                                     <li>✓ Különféle elválasztó stílusokat (kötőjel, per jel, pont)</li>
-                                    <li>✓ 12 órás (AM/PM) vagy 24 órás időformátumokat</li>
+                                    <li>✓ Nappal kezdődő dátumokat (31/12/2024): a sorrendet a teljes fájlból ismeri fel</li>
                                 </ul>
-                                <p style="margin-top: 8px;"><em>Csak azt kell biztosítanod, hogy az időbélyegek konzisztensek legyenek az egyes fájlokon belül és 15 perces intervallumokat reprezentáljanak.</em></p>
+                                <p style="margin-top: 8px;"><strong>A sorrend felismerése:</strong> ha egy első szám 12-nél nagyobb, a fájl nappal kezdődik; ha egy második szám nagyobb 12-nél, hónappal kezdődik. Ha minden érték 12 vagy kisebb, a sorrend nem állapítható meg: a dátumokat hónappal kezdődőként olvassa és figyelmeztetést jelenít meg.</p>
+                                <p style="margin-top: 8px;"><strong>Megjegyzések:</strong></p>
+                                <ul style="margin-top: 5px;">
+                                    <li>Az oszlopokat <strong>a helyük alapján</strong> olvassa; a fejléc nevei nem számítanak. Az elválasztó (<code>,</code> vagy <code>;</code>) felismert, a tizedesvessző elfogadott.</li>
+                                    <li>Minden sort pontosan 15 percesnek tekint. Az időbélyegek legyenek konzisztensek az egyes fájlokon belül és 15 percre legyenek egymástól.</li>
+                                    <li>Betöltés után a fájlgombok alatt összefoglaló jelenik meg (sorok, időszak, lépésköz), figyelmeztetéssel kihagyott sorokra, a 15 perctől eltérő lépésközre, hézagokra, bizonytalan dátumra vagy eltérő időszakot lefedő fájlokra.</li>
+                                    <li>Az az időpont, amely csak az egyik fájlban szerepel, a másikban 0-nak számít, ezért olyan tartományt válassz, amelyet mindkét fájl lefed.</li>
+                                </ul>
                             </div>
                             
                             <h3 style="margin-top: 30px;">📊 Példa adatok kipróbálása</h3>
@@ -611,16 +629,18 @@
                                 <span class="demo-btn">Full Range</span>
                             </div>
                             <ul>
-                                <li><strong>Week:</strong> Last 7 days of loaded data</li>
-                                <li><strong>Month:</strong> Last 30 days</li>
-                                <li><strong>Year:</strong> Last 365 days</li>
-                                <li><strong>Full:</strong> Entire dataset</li>
+                                <li><strong>Week:</strong> The calendar week (Monday to Sunday) that contains the newest data point</li>
+                                <li><strong>Month:</strong> The calendar month of the newest data point</li>
+                                <li><strong>Year:</strong> The calendar year of the newest data point</li>
+                                <li><strong>Full Range:</strong> Entire dataset</li>
                             </ul>
                             
                             <h4>Navigation Arrows (← →)</h4>
                             <ul>
                                 <li>Use <strong>arrow buttons</strong> to move forward/backward by the selected interval</li>
-                                <li>Example: If "Week" is selected, arrows jump by 7 days, Monday is the start of the week</li>
+                                <li>Example: If "Week" is selected, the arrows move one week (Monday to Sunday); "Month" and "Year" move one calendar month or year. Custom and Full Range move by the length of the current range</li>
+                                <li>The <strong>Current</strong> button jumps back to the newest data</li>
+                                <li>The start cannot go before the first data point</li>
                             </ul>
                             
                             <div class="info-box">
@@ -644,7 +664,7 @@
                                 <div class="help-step">
                                     <div class="step-number">3</div>
                                     <div class="step-content">
-                                        <p>Click the <strong>"Apply Range for Simulation"</strong> button to update all charts and prepare for simulation</p>
+                                        <p>Click the <strong>"Apply Range for Simulation"</strong> button to update all charts and <strong>fix the period used by the simulation</strong>. Afterwards you can still zoom or move the overview chart, or change the presets, without changing the simulated period; it is shown under Battery Configuration. Click Apply again to change it</p>
                                     </div>
                                 </div>
                             </div>
@@ -671,16 +691,18 @@
                                 <span class="demo-btn">Full Range</span>
                             </div>
                             <ul>
-                                <li><strong>Week (Hét):</strong> Utolsó 7 nap a betöltött adatokból</li>
-                                <li><strong>Month (Hónap):</strong> Utolsó 30 nap</li>
-                                <li><strong>Year (Év):</strong> Utolsó 365 nap</li>
-                                <li><strong>Full (Teljes):</strong> Teljes adathalmaz</li>
+                                <li><strong>Week (Hét):</strong> A legfrissebb adatpontot tartalmazó naptári hét (hétfőtől vasárnapig)</li>
+                                <li><strong>Month (Hónap):</strong> A legfrissebb adatpont naptári hónapja</li>
+                                <li><strong>Year (Év):</strong> A legfrissebb adatpont naptári éve</li>
+                                <li><strong>Full Range (Teljes):</strong> Teljes adathalmaz</li>
                             </ul>
                             
                             <h4>Navigációs nyilak (← →)</h4>
                             <ul>
                                 <li>Használd a <strong>nyíl gombokat</strong> előre/hátra lépéshez a kiválasztott intervallum szerint</li>
-                                <li>Példa: Ha "Week" van kiválasztva, a nyilak 7 nappal lépnek, hétfő a hét kezdete</li>
+                                <li>Példa: Ha "Week" van kiválasztva, a nyilak egy hetet lépnek (hétfőtől vasárnapig); a "Month" és "Year" egy naptári hónapot vagy évet. Az Egyéni és a Teljes Tartomány a jelenlegi tartomány hosszával lép</li>
+                                <li>A <strong>Current</strong> gomb visszaugrik a legfrissebb adatokra</li>
+                                <li>A kezdet nem mehet az első adatpont elé</li>
                             </ul>
                             
                             <div class="info-box">
@@ -704,7 +726,7 @@
                                 <div class="help-step">
                                     <div class="step-number">3</div>
                                     <div class="step-content">
-                                        <p>Kattints az <strong>"Apply Range for Simulation"</strong> gombra a grafikonok frissítéséhez és a szimuláció előkészítéséhez</p>
+                                        <p>Kattints az <strong>"Apply Range for Simulation"</strong> gombra a grafikonok frissítéséhez és a <strong>szimulációhoz használt időszak rögzítéséhez</strong>. Utána az áttekintő diagramot továbbra is nagyíthatod, mozgathatod vagy átállíthatod az előbeállításokat anélkül, hogy a szimulált időszak változna; az időszak a Battery Configuration alatt látható. A módosításhoz kattints újra az Apply gombra</p>
                                     </div>
                                 </div>
                             </div>
@@ -728,8 +750,9 @@
                             
                             <div class="param-explain">
                                 <h4>Capacity (kWh)</h4>
-                                <p>Total energy storage capacity of the battery system.</p>
+                                <p>Total energy storage capacity of the battery system (0-5000 kWh).</p>
                                 <ul>
+                                    <li><strong>0 kWh</strong> means no battery: all results equal the baseline</li>
                                     <li><strong>Typical residential:</strong> 5-15 kWh</li>
                                     <li><strong>Commercial:</strong> 20-100+ kWh</li>
                                 </ul>
@@ -782,8 +805,9 @@
                             
                             <div class="param-explain">
                                 <h4>Kapacitás (kWh)</h4>
-                                <p>Az akkumulátor rendszer teljes energiatárolási kapacitása.</p>
+                                <p>Az akkumulátor rendszer teljes energiatárolási kapacitása (0-5000 kWh).</p>
                                 <ul>
+                                    <li>A <strong>0 kWh</strong> akkumulátor nélküli esetet jelent: minden eredmény megegyezik az alapesettel</li>
                                     <li><strong>Tipikus háztartási:</strong> 5-15 kWh</li>
                                     <li><strong>Kereskedelmi:</strong> 20-100+ kWh</li>
                                 </ul>
@@ -981,7 +1005,7 @@
                                 <h4>Hálózati export csökkenés</h4>
                                 <p>Mennyi napelemes energiát tárol az akkumulátor hálózatba táplálás helyett.</p>
                                 <ul>
-                                    <li>Fontos bruttó elszámolásos esetekben</li>
+                                    <li>Fontos nettó elszámolásos esetekben</li>
                                     <li>Többlet napenergiát későbbi használatra tárolja</li>
                                 </ul>
                             </div>
@@ -1077,8 +1101,10 @@
                                 <strong>💡 Important Notes:</strong>
                                 <ul>
                                     <li>Only battery capacity is configured in this section</li>
-                                    <li>All other battery parameters (efficiency, charge rates, SOC limits, inverter mode, pricing) are inherited from the main Battery Configuration panel</li>
-                                    <li>Analysis requires complete year data (Jan 1 - Dec 31)</li>
+                                    <li>All other battery parameters (efficiency, charge rates, SOC limits, Initial SOC, inverter mode, currency) are read from the current Battery Configuration panel when you click Calculate; pricing is built in</li>
+                                    <li>Analysis requires an essentially complete year (about 35,000 15-minute rows with solar and grid data). This section appears after the first simulation run</li>
+                                    <li>Monthly costs use the exact annual Tier1 limit (2,523 kWh) carried through the year, so the months add up to the year total</li>
+                                    <li>Grid Export Reduction % is the reduction divided by the original export without a battery</li>
                                     <li>Financial toggle shows/hides cost and savings columns</li>
                                 </ul>
                             </div>
@@ -1130,8 +1156,10 @@
                                 <strong>💡 Fontos megjegyzések:</strong>
                                 <ul>
                                     <li>Ebben a részben csak az akkumulátor kapacitás állítható</li>
-                                    <li>Minden más akkumulátor paraméter (hatékonyság, töltési sebesség, SOC határok, inverter mód, árazás) a fő Akkumulátor Konfiguráció panelből öröklődik</li>
-                                    <li>Az elemzés teljes év adatokat igényel (jan. 1 - dec. 31)</li>
+                                    <li>Minden más akkumulátor paramétert (hatékonyság, töltési sebesség, SOC határok, Kezdő SOC, inverter mód, valuta) a Calculate gomb megnyomásakor a Battery Configuration panel aktuális értékeiből vesz; az árazás be van építve</li>
+                                    <li>Az elemzés lényegében teljes évet igényel (kb. 35 000 darab 15 perces sor napelemes és hálózati adattal). Ez a szakasz az első szimuláció futtatása után jelenik meg</li>
+                                    <li>A havi költségek a pontos éves Tier1 limitet (2523 kWh) használják, végigvezetve az éven, így a hónapok összege kiadja az éves összeget</li>
+                                    <li>A Hálózati Export Csökkenés % a csökkenés osztva az akkumulátor nélküli eredeti exporttal</li>
                                     <li>A pénzügyi kapcsoló megjeleníti/elrejti a költség és megtakarítás oszlopokat</li>
                                 </ul>
                             </div>
@@ -1271,7 +1299,9 @@
                                         <ul>
                                             <li><strong>Missing data:</strong> Actual time span between timestamps is used, not row count</li>
                                             <li><strong>Sub-day periods:</strong> Formula still works (e.g., 12 hours → 2,523 × 0.5/365 ≈ 3.5 kWh)</li>
-                                            <li><strong>Baseline reference:</strong> Baseline always uses original full dataset, only the evaluated period's limit is adjusted</li>
+                                            <li><strong>Same limit for both scenarios:</strong> The baseline and the battery scenario are both priced with the same scaled limit for the evaluated period</li>
+                                            <li><strong>Even-consumption assumption:</strong> Scaling by days assumes consumption is spread evenly over the year, so costs for short periods are an approximation. The yearly analysis uses the exact annual limit</li>
+                                            <li><strong>Duration:</strong> The last 15-minute row counts too, so a full 30-day period is exactly 30 days</li>
                                         </ul>
                                     </div>
                                 </details>
@@ -1287,7 +1317,7 @@
                                 <ul>
                                     <li>0% = completely empty</li>
                                     <li>100% = completely full</li>
-                                    <li>Operating typically between 20-90% for longevity</li>
+                                    <li>Operating typically between 10-90% for longevity</li>
                                 </ul>
                             </div>
                             
@@ -1443,7 +1473,9 @@
                                         <ul>
                                             <li><strong>Hiányos adatok:</strong> Az időbélyegek közötti tényleges időtartam számít, nem a sorok száma</li>
                                             <li><strong>1 napnál rövidebb:</strong> A képlet működik (pl. 12 óra → 2523 × 0.5/365 ≈ 3.5 kWh)</li>
-                                            <li><strong>Baseline referencia:</strong> A baseline mindig az eredeti teljes adatsorra vonatkozik, csak a vizsgált időszak limitje változik</li>
+                                            <li><strong>Azonos limit mindkét esetre:</strong> Az alapeset és az akkumulátoros eset ugyanazzal a vizsgált időszakra skálázott limittel van árazva</li>
+                                            <li><strong>Egyenletes fogyasztás feltételezése:</strong> A napok szerinti skálázás egyenletes éves fogyasztást feltételez, ezért rövid időszakokra a költségek közelítő értékek. Az éves elemzés a pontos éves limitet használja</li>
+                                            <li><strong>Időtartam:</strong> Az utolsó 15 perces sor is számít, így egy teljes 30 napos időszak pontosan 30 nap</li>
                                         </ul>
                                     </div>
                                 </details>
@@ -1459,7 +1491,7 @@
                                 <ul>
                                     <li>0% = teljesen üres</li>
                                     <li>100% = teljesen teli</li>
-                                    <li>Működés tipikusan 20-90% között az élettartam érdekében</li>
+                                    <li>Működés tipikusan 10-90% között az élettartam érdekében</li>
                                 </ul>
                             </div>
                             
@@ -1540,9 +1572,11 @@
                                 <p><strong>Check these settings:</strong></p>
                                 <ul>
                                     <li>✓ Verify battery parameters are realistic</li>
-                                    <li>✓ Capacity must be > 0</li>
+                                    <li>✓ Capacity 0 means no battery (results equal the baseline); use more than 0 to see an effect</li>
                                     <li>✓ Efficiency values between 80-100%</li>
-                                    <li>✓ Min SOC < Max SOC</li>
+                                    <li>✓ Charge/discharge rates between 1 and 50 kW</li>
+                                    <li>✓ Min SOC < Max SOC (the app shows a message and does not run if a value is empty or out of range)</li>
+                                    <li>✓ Check the load summary under the file buttons for warnings (time step, gaps, different periods in the two files)</li>
                                     <li>✓ Charge/discharge rates appropriate for battery size</li>
                                     <li>✓ Try demo data to verify application working correctly</li>
                                 </ul>
@@ -1563,7 +1597,7 @@
                                 <p><strong>Requirements:</strong></p>
                                 <ul>
                                     <li>JavaScript must be enabled</li>
-                                    <li>Cookies/LocalStorage enabled (for preferences)</li>
+                                    <li>Cookies/LocalStorage enabled (to remember the help language)</li>
                                     <li>Modern browser with HTML5 support</li>
                                 </ul>
                             </div>
@@ -1633,9 +1667,11 @@
                                 <p><strong>Ellenőrizd ezeket a beállításokat:</strong></p>
                                 <ul>
                                     <li>✓ Az akkumulátor paraméterek reálisak</li>
-                                    <li>✓ Kapacitás > 0</li>
+                                    <li>✓ A 0 kapacitás akkumulátor nélküli esetet jelent (az eredmények megegyeznek az alapesettel); hatás látásához 0-nál nagyobb kell</li>
                                     <li>✓ Hatékonyság értékek 80-100% között</li>
-                                    <li>✓ Min SOC < Max SOC</li>
+                                    <li>✓ Töltési/kisütési teljesítmény 1 és 50 kW között</li>
+                                    <li>✓ Min SOC < Max SOC (üres vagy tartományon kívüli érték esetén az alkalmazás üzenetet ad, és nem fut le)</li>
+                                    <li>✓ Nézd meg a fájlgombok alatti betöltési összefoglalót figyelmeztetésekért (lépésköz, hézagok, eltérő időszakok a két fájlban)</li>
                                     <li>✓ Töltési/kisütési sebesség megfelelő az akkumulátor méretéhez</li>
                                     <li>✓ Próbáld ki a demo adatokat hogy az alkalmazás jól működik</li>
                                 </ul>
@@ -1656,7 +1692,7 @@
                                 <p><strong>Követelmények:</strong></p>
                                 <ul>
                                     <li>JavaScript engedélyezve kell legyen</li>
-                                    <li>Cookies/LocalStorage engedélyezve (preferenciákhoz)</li>
+                                    <li>Cookies/LocalStorage engedélyezve (a súgó nyelvének megjegyzéséhez)</li>
                                     <li>Modern böngésző HTML5 támogatással</li>
                                 </ul>
                             </div>

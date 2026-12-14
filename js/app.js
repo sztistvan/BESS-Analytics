@@ -5,6 +5,7 @@
 const App = {
     solarData: [],
     gridData: [],
+    loadReports: {},  // per file type: row count, period, step and date-order checks
     mergedData: [],
     currentPreset: 'custom',
     customStartDate: null,
@@ -69,7 +70,7 @@ const App = {
         // For energy mode: sum all energy fields, average battery SOC
         const fields = {
             sum: ['importKwh', 'exportKwh', 'productionKwh', 'gridImportWithBattery', 'gridExportWithBattery'],
-            average: ['batterySocPercent', 'batterySocKwh']
+            average: ['batterySocPercent']
         };
 
         // Apply aggregation
@@ -95,7 +96,6 @@ const App = {
      * Initializes the application by attaching event listeners.
      */
     init() {
-        console.log("App initializing...");
         
         // Listen for Solar file selection
         const solarInput = document.getElementById('solarInput');
@@ -113,7 +113,6 @@ const App = {
         const updateBtn = document.getElementById('runSimulation');
         if (updateBtn) {
             updateBtn.addEventListener('click', () => {
-                console.log("Apply Range button clicked");
                 // Lock the simulation time range
                 this.lockSimulationRange();
                 this.filterAndRender();
@@ -225,20 +224,21 @@ const App = {
         // Listen for Yearly Analysis events
         const btnCalculateYearlyAnalysis = document.getElementById('btnCalculateYearlyAnalysis');
         if (btnCalculateYearlyAnalysis) {
-            console.log('Yearly Analysis button found, attaching event listener');
             btnCalculateYearlyAnalysis.addEventListener('click', () => {
-                console.log('Yearly Analysis button clicked');
                 const year = parseInt(document.getElementById('yearSelect').value);
                 const capacity = parseFloat(document.getElementById('yearlyBatteryCapacity').value);
-                
-                console.log('Year:', year, 'Capacity:', capacity);
                 
                 if (!year || isNaN(capacity) || capacity <= 0) {
                     alert('Please select a valid year and enter a positive battery capacity.');
                     return;
                 }
                 
-                YearlyAnalysis.runYearlyAnalysis(year, capacity, this.mergedData);
+                // All other battery settings come from the current Battery Configuration panel
+                const config = this.readBatteryConfig({ skipCapacity: true });
+                if (!config) return;
+                config.capacityKwh = capacity;
+                
+                YearlyAnalysis.runYearlyAnalysis(year, config, this.mergedData);
             });
         } else {
             console.error('Yearly Analysis button NOT found!');
@@ -547,8 +547,7 @@ const App = {
             this.loadDemoData(solarText, 'solar');
             this.loadDemoData(gridText, 'grid');
             
-            document.getElementById('output').textContent = 
-                'Last action: Loaded demo scenarios (Solar + Grid data)';
+            this.showLoadSummary('Last action: Loaded demo scenarios (Solar + Grid data)');
             
         } catch (error) {
             console.error('Failed to load demo data:', error);
@@ -576,13 +575,38 @@ const App = {
         }
         
         // Process dataset
-        const processed = CSVHandler.processDataset(content, type);
+        const { rows: processed, report } = CSVHandler.loadDataset(content, type);
+        this.loadReports[type] = report;
         
         if (type === 'solar') this.solarData = processed;
         if (type === 'grid') this.gridData = processed;
 
         // Trigger data processing and visualization
         this.handleDataProcessing();
+    },
+
+    /**
+     * Shows what was loaded (rows, period, step) and warns about problems:
+     * unreadable dates, a step other than 15 minutes, ambiguous day/month order,
+     * and solar and grid files that cover different periods (rows missing in one file count as 0).
+     */
+    showLoadSummary(heading) {
+        const lines = [heading];
+        ['solar', 'grid'].forEach(type => {
+            const report = this.loadReports[type];
+            if (report) lines.push(...CSVHandler.describeReport(type, report));
+        });
+
+        const s = this.loadReports.solar, g = this.loadReports.grid;
+        if (s && g && s.rowCount > 0 && g.rowCount > 0) {
+            const day = 24 * 60 * 60 * 1000;
+            if (Math.abs(s.first - g.first) > day || Math.abs(s.last - g.last) > day) {
+                const fmt = ms => new Date(ms).toISOString().slice(0, 10);
+                lines.push(`⚠️ The files cover different periods (solar ${fmt(s.first)} → ${fmt(s.last)}, grid ${fmt(g.first)} → ${fmt(g.last)}). ` +
+                           'Times that exist in only one file are treated as 0 in the other, so choose a range covered by both.');
+            }
+        }
+        document.getElementById('output').textContent = lines.join('\n');
     },
 
     /**
@@ -605,13 +629,13 @@ const App = {
             }
             
             // Using processDataset from CSVHandler
-            const processed = CSVHandler.processDataset(content, type);
+            const { rows: processed, report } = CSVHandler.loadDataset(content, type);
+            this.loadReports[type] = report;
             
             if (type === 'solar') this.solarData = processed;
             if (type === 'grid') this.gridData = processed;
 
-            document.getElementById('output').textContent = 
-                `Last action: Loaded ${type} data (${processed.length} rows)`;
+            this.showLoadSummary(`Last action: Loaded ${type} data`);
 
             this.handleDataProcessing();
         };
@@ -629,10 +653,8 @@ const App = {
             
             // Initial render with the full range detected
             this.filterAndRender();
-            console.log("Data merged and visualized.");
             
             // Populate year dropdown for yearly analysis
-            console.log("Calling YearlyAnalysis.populateYearDropdown...");
             YearlyAnalysis.populateYearDropdown(this.mergedData);
         }
     },
@@ -648,7 +670,6 @@ const App = {
         if (startInput && endInput) {
             this.simulationStartDate = startInput;
             this.simulationEndDate = endInput;
-            console.log(`Simulation range locked: ${startInput} to ${endInput}`);
             
             // Update the display in Battery Configuration section
             this.updateSimulationRangeDisplay();
@@ -712,15 +733,12 @@ const App = {
         const endTimestamp = new Date(endInput).getTime();
 
         // Debugging logs to verify data integrity
-        console.log("Selection Start (ms):", startTimestamp);
-        console.log("First Data Point (ms):", this.mergedData[0].timestampMs);
 
         const filtered = this.mergedData.filter(row => {
             // Now row.timestampMs is guaranteed by the fixed data_merger.js
             return row.timestampMs >= startTimestamp && row.timestampMs <= endTimestamp;
         });
 
-        console.log(`Filtered results: ${filtered.length} points.`);
 
         if (filtered.length > 0) {
             Visualizer.renderChart(filtered, this.currentAggregationOverview, this.currentViewModeOverview);
@@ -832,19 +850,9 @@ const App = {
             return;
         }
 
-        // Read battery configuration from UI
-        const config = {
-            capacityKwh: parseFloat(document.getElementById('batteryCapacity').value),
-            chargeEfficiency: parseFloat(document.getElementById('chargeEfficiency').value) / 100,
-            dischargeEfficiency: parseFloat(document.getElementById('dischargeEfficiency').value) / 100,
-            maxChargeRateKw: parseFloat(document.getElementById('maxChargeRate').value),
-            maxDischargeRateKw: parseFloat(document.getElementById('maxDischargeRate').value),
-            minSocPercent: parseFloat(document.getElementById('minSoc').value),
-            maxSocPercent: parseFloat(document.getElementById('maxSoc').value),
-            initialSocPercent: parseFloat(document.getElementById('initialSoc').value),
-            inverterMode: document.getElementById('inverterMode').value,
-            currency: document.getElementById('currency').value
-        };
+        // Read and validate battery configuration from UI
+        const config = this.readBatteryConfig();
+        if (!config) return;
 
         // Update simulation configuration
         BatterySimulation.setConfig(config);
@@ -871,6 +879,58 @@ const App = {
         
         // Scroll to results
         document.getElementById('simulationResults').scrollIntoView({ behavior: 'smooth' });
+    },
+
+    /**
+     * Reads the battery configuration panel and validates it against the input limits
+     * (the min/max attributes in index.html) and Min SOC < Max SOC.
+     * Shows an alert naming the first bad field and returns null; otherwise returns the
+     * settings object for BatterySimulation.setConfig.
+     * @param {Object} [options] - { skipCapacity: true } leaves capacity out (curve and yearly set their own)
+     */
+    readBatteryConfig(options = {}) {
+        const fields = [
+            { id: 'batteryCapacity', key: 'capacityKwh', skip: options.skipCapacity },
+            { id: 'chargeEfficiency', key: 'chargeEfficiency', percent: true },
+            { id: 'dischargeEfficiency', key: 'dischargeEfficiency', percent: true },
+            { id: 'maxChargeRate', key: 'maxChargeRateKw' },
+            { id: 'maxDischargeRate', key: 'maxDischargeRateKw' },
+            { id: 'minSoc', key: 'minSocPercent' },
+            { id: 'maxSoc', key: 'maxSocPercent' },
+            { id: 'initialSoc', key: 'initialSocPercent' }
+        ];
+
+        const fail = (el, message) => {
+            alert(message);
+            if (el) el.focus();
+            return null;
+        };
+
+        const config = {};
+        for (const f of fields) {
+            if (f.skip) continue;
+            const el = document.getElementById(f.id);
+            const labelEl = document.querySelector(`label[for="${f.id}"]`);
+            const label = labelEl ? labelEl.textContent.replace(':', '').trim() : f.id;
+            const raw = parseFloat(el.value);
+            if (!Number.isFinite(raw)) {
+                return fail(el, `${label}: please enter a number.`);
+            }
+            const min = el.min !== '' ? parseFloat(el.min) : -Infinity;
+            const max = el.max !== '' ? parseFloat(el.max) : Infinity;
+            if (raw < min || raw > max) {
+                return fail(el, `${label}: the value must be between ${min} and ${max}.`);
+            }
+            config[f.key] = f.percent ? raw / 100 : raw;
+        }
+
+        if (config.minSocPercent >= config.maxSocPercent) {
+            return fail(document.getElementById('minSoc'), 'Min SOC must be lower than Max SOC.');
+        }
+
+        config.inverterMode = document.getElementById('inverterMode').value;
+        config.currency = document.getElementById('currency').value;
+        return config;
     },
 
     /**
@@ -1260,26 +1320,17 @@ const App = {
                 return;
             }
 
-            // 3. Show progress container and disable button
+            // 3. Read and validate the fixed configuration (everything except capacity)
+            const fixedConfig = this.readBatteryConfig({ skipCapacity: true });
+            if (!fixedConfig) return;
+
+            // 3b. Show progress container and disable button
             const btn = document.getElementById('btnRunOptimizationCurve');
             const progressContainer = document.getElementById('optimizationProgressContainer');
             
             btn.disabled = true;
             btn.textContent = '⏳ Calculating...';
             progressContainer.style.display = 'block';
-
-            // 4. Read fixed configuration (everything except capacity)
-            const fixedConfig = {
-                chargeEfficiency: parseFloat(document.getElementById('chargeEfficiency').value) / 100,
-                dischargeEfficiency: parseFloat(document.getElementById('dischargeEfficiency').value) / 100,
-                maxChargeRateKw: parseFloat(document.getElementById('maxChargeRate').value),
-                maxDischargeRateKw: parseFloat(document.getElementById('maxDischargeRate').value),
-                minSocPercent: parseFloat(document.getElementById('minSoc').value),
-                maxSocPercent: parseFloat(document.getElementById('maxSoc').value),
-                initialSocPercent: parseFloat(document.getElementById('initialSoc').value),
-                inverterMode: document.getElementById('inverterMode').value,
-                currency: document.getElementById('currency').value
-            };
 
             // 5. Define capacity points
             const capacityPoints = [0, 1, 2, 5, 10, 15, 20, 40, 50, 100, 200];

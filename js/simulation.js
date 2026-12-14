@@ -34,9 +34,11 @@ const BatterySimulation = {
     /**
      * Run simulation and calculate metrics
      * @param {Array} mergedData - Timeline with solar and grid data
+     * @param {Object} [options] - { annualTier1Limit: true } uses the full annual Tier 1 limit
+     *   instead of scaling it to the length of the data (used for full-year analysis)
      * @returns {Object} { simulatedData: Array, metrics: Object }
      */
-    simulate(mergedData) {
+    simulate(mergedData, options = {}) {
         let socKwh = this.config.capacityKwh * (this.config.initialSocPercent / 100);
         const simulatedData = [];
         
@@ -159,7 +161,7 @@ const BatterySimulation = {
         const improvements = this.calculateImprovements(beforeMetrics, afterMetrics);
         
         // Calculate financial savings
-        const financials = this.calculateFinancialSavings(simulatedData, beforeMetrics, afterMetrics);
+        const financials = this.calculateFinancialSavings(simulatedData, beforeMetrics, afterMetrics, options);
         
         return {
             simulatedData,
@@ -267,20 +269,23 @@ const BatterySimulation = {
     /**
      * Calculate financial savings from battery simulation
      */
-    calculateFinancialSavings(data, baselineMetrics, simulatedMetrics) {
+    calculateFinancialSavings(data, baselineMetrics, simulatedMetrics, options = {}) {
         const prices = this.config.pricing[this.config.currency];
         
         // Calculate simulation timespan from dataset
         const startDate = new Date(data[0].timestamp);
         const endDate = new Date(data[data.length - 1].timestamp);
-        const durationMs = endDate - startDate;
+        // The last row covers its own 15 minutes, so a full 30-day selection is exactly 30 days
+        const durationMs = endDate - startDate + 15 * 60 * 1000;
         const durationDays = durationMs / (1000 * 60 * 60 * 24);
         
         // Calculate proportional tier1 limit based on simulation duration
         // Annual limit is scaled by (durationDays / 365) to fairly represent shorter periods
         const annualTier1Limit = prices.tier1LimitKwh; // e.g., 2523 kWh for full year
         const proportionalTier1Limit = (durationDays / 365) * annualTier1Limit;
-        const tier1Limit = proportionalTier1Limit; // Use proportional limit in calculations
+        // Short periods use the scaled limit (assumes consumption is spread evenly over the year);
+        // a full-year analysis uses the exact annual limit
+        const tier1Limit = options.annualTier1Limit ? annualTier1Limit : proportionalTier1Limit;
         
         // Fix: Use correct property names from config
         const tier1Price = prices.tier1ImportPrice;
@@ -376,12 +381,5 @@ const BatterySimulation = {
             console.warn('dischargeEfficiency must be between 0 and 1');
             this.config.dischargeEfficiency = 0.92;
         }
-    },
-    
-    /**
-     * Get current configuration
-     */
-    getConfig() {
-        return { ...this.config };
     }
 };

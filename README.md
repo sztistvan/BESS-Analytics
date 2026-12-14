@@ -24,7 +24,8 @@
 **Key Features:**
 - 🔋 **Battery Simulation Engine** with realistic charging/discharging physics
 - 📊 **Optimization Curve** - automated analysis across 11 battery capacities
-- � **Solar Self-Consumption Analysis** - yearly breakdown with monthly reports and export
+- 🔀 **Energy Explorer** - Sankey flow diagram and tiles (energy and cost) for any day, week, month, year or the whole data set
+- 🌞 **Solar Self-Consumption Analysis** - yearly breakdown with monthly reports and export
 - 💰 **Financial Analysis** with progressive pricing (Tier1/Tier2)
 - 🔄 **Dual Inverter Modes** - Asymmetric (modern) / Symmetric (legacy)
 - ⏱️ **Time Aggregation** - view data at 15-min, daily, or monthly intervals
@@ -32,7 +33,7 @@
 - 🌍 **Bilingual Interface** - English & Hungarian with 7-section help system
 - 📊 **Demo Data Included** - instant testing with realistic solar scenarios
 - 📱 **Mobile Optimized** - responsive design for tablets and phones
-- 📁 **Universal CSV Import** - flexible timestamp parsing
+- 📁 **Flexible CSV Import** - several timestamp formats, day/month order detected, load checks with warnings
 - 💾 **No Installation Required** - runs entirely in your browser
 
 ### 🎯 What Problems Does It Solve?
@@ -80,8 +81,12 @@ Timestamp,Import (kWh),Export (kWh)
 - ISO: `YYYY-MM-DD HH:mm` (e.g., 2024-10-01 14:30)
 - US: `M/D/YYYY H:mm` (e.g., 1/1/2024 0:15)
 - EU: `YYYY.MM.DD. HH:mm` (e.g., 2024.10.01. 14:30)
+- Day-first: `DD/MM/YYYY` or `DD.MM.YYYY` (e.g., 31/12/2024 14:30). The order is detected from the data: a first number above 12 means day-first. If every value is 12 or lower, the order cannot be known and dates are read month-first, with a warning.
 
-⚠️ **Note:** Timestamps don't need to match between files - the app automatically aligns them!
+**Good to know:**
+- Header names are ignored; columns are read **by position** (see the formats above). The delimiter (`,` or `;`) is detected automatically and a decimal comma is accepted.
+- Each row is treated as exactly 15 minutes. After loading, a summary (rows, period, step) and warnings appear under the file inputs, for example for a different time step, gaps or skipped rows.
+- The two files are aligned on their timestamps. A time that exists in only one file counts as 0 in the other, so choose a range that both files cover (you will get a warning if the periods differ).
 
 ### 🎬 Quick Start
 
@@ -90,33 +95,38 @@ No file preparation needed - demo data includes realistic solar and grid pattern
 
 1. Open `index.html` in your browser
 2. Click **"📊 Load Demo Scenarios"** (instantly loads sample data)
-3. Select time range (try "Year" for full analysis)
-4. Click **"⚡ Run Battery Simulation"**
-5. Explore the results!
+3. Select a time range, for example **Custom** 2025-01-01 to 2025-12-31 (the demo's one complete year, covered by both files)
+4. Click **"Apply Range for Simulation"** (this fixes the simulated period; you can still zoom and move the overview chart afterwards)
+5. Click **"Run Battery Simulation"**
+6. Explore the results!
 
 #### Option 2: Use Your Own Data
 1. Prepare your CSV files (see format above)
-2. Click **"1. Solar Generation Data"** to upload
-3. Click **"2. Grid Meter Data"** to upload
-4. Set time range and battery parameters
-5. Run simulation and analyze
+2. Choose the file at **"1. Solar Generation Data (PV)"**
+3. Choose the file at **"2. Grid Meter Data (Import/Export)"**
+4. Set the time range and click **"Apply Range for Simulation"**
+5. Set the battery parameters and click **"Run Battery Simulation"**
+6. Analyze the results
 
 ### ⚙️ Configuration Options
 
 #### Battery Parameters
-- **Capacity (kWh)**: 0-200 kWh (typical residential: 5-15 kWh)
+- **Capacity (kWh)**: 0-5000 kWh (typical residential: 5-15 kWh). **0 means no battery**, so the results equal the baseline
 - **Charge Efficiency**: 80-100% (typical: 95-96%)
 - **Discharge Efficiency**: 80-100% (typical: 92-94%)
-- **Max Charge Power (kW)**: Maximum charging rate
-- **Max Discharge Power (kW)**: Maximum discharging rate
-- **Min/Max SOC (%)**: Operating range (typical: 10-90%)
-- **Initial SOC (%)**: Battery level at the start of the simulation (default: 0%)
+- **Max Charge Rate (kW)**: Maximum charging power, 1-50 kW
+- **Max Discharge Rate (kW)**: Maximum discharging power, 1-50 kW
+- **Min/Max SOC (%)**: Operating range (typical: 10-90%); Min SOC must be lower than Max SOC
+- **Initial SOC (%)**: Battery level at the start of the simulation, 0-100% (default: 0%). Below Min SOC the battery cannot discharge until it has been charged above Min SOC
+
+Values are checked before every simulation; an empty or out-of-range value shows a message naming the field and the simulation does not start.
 
 #### Navigation Controls
-- **Preset Buttons**: Week (last 7 days, Monday start), Month (30 days), Year (365 days), Full Range
-- **Arrow Navigation**: Use ← and → buttons to quickly move backward/forward by the selected interval
-- **Current Button**: Jump to the most recent data in your dataset
+- **Preset Buttons**: calendar periods around the newest data point: Week (Monday to Sunday), Month (calendar month), Year (calendar year), Full Range (the whole data set)
+- **Arrow Navigation**: Use ← and → buttons to move one week, month or year (Custom and Full Range move by the length of the current range)
+- **Current Button**: Jump back to the newest data (for Custom and Full Range this selects Full Range)
 - **Custom Range**: Precise start/end date and time picker for specific periods
+- **Apply Range for Simulation**: fixes the period that the simulation uses; it is shown under Battery Configuration and does not change when you zoom or move the overview chart
 
 #### Inverter Modes
 - **Symmetric** (Default): Legacy inverters with equal phase distribution
@@ -127,10 +137,13 @@ No file preparation needed - demo data includes realistic solar and grid pattern
 - All financial displays (KPIs, charts, exports) update automatically based on selection
 
 #### Financial Settings
-- **Import Price Tier1**: Discounted electricity rate (HUF/kWh)
-- **Import Price Tier2**: Market electricity rate (HUF/kWh)
-- **Export Price**: Feed-in tariff or net-metering credit (HUF/kWh)
-- **Tier1 Limit**: Annual quota for discounted rate (default: 2,523 kWh)
+The prices are built in and cannot be changed in the interface (edit `js/simulation.js` to change them):
+- **Import Price Tier1**: Discounted electricity rate (HUF 36 / EUR 0.09 per kWh)
+- **Import Price Tier2**: Market electricity rate (HUF 70 / EUR 0.18 per kWh)
+- **Export Price**: Feed-in tariff or net-metering credit (HUF 5 / EUR 0.01 per kWh)
+- **Tier1 Limit**: Annual quota for the discounted rate (2,523 kWh)
+
+The only financial input is the **Currency** selector.
 
 ### 📈 Key Features Explained
 
@@ -139,8 +152,9 @@ Automatically tests 11 different battery capacities: **[0, 1, 2, 5, 10, 15, 20, 
 
 **Output:**
 - Interactive chart showing Grid Import/Export Reduction (%)
-- Data labels with estimated annual savings (HUF)
+- Data labels with the reduction and the total savings of the simulated period, in the selected currency
 - CSV export for further analysis
+- The "Calculate Battery Optimization Curve" button sits directly above the chart and is available after the first simulation run
 - Helps identify the "sweet spot" capacity
 
 #### Progressive Pricing (Tier1/Tier2)
@@ -151,11 +165,22 @@ Models the Hungarian electricity market:
 
 Example: 30-day simulation → Tier1 limit = 2,523 × (30/365) ≈ 207 kWh
 
+The scaling assumes that consumption is spread evenly over the year, so for short periods the costs are an approximation. The yearly analysis uses the exact annual limit and carries it through the year.
+
+#### Energy Explorer
+A flow diagram (Sankey) of the last simulation for a period you choose:
+- Period selector: Day, Week (Monday start), Month, Year or Lifetime (the whole data set), with ← → arrows
+- Flows between Solar, Battery, Grid and Load, plus a **Losses** node for charging and discharging losses
+- Click a node to see where its energy comes from or goes to, with percentages; click again to clear
+- Tiles for Solar, Load, Discharged, Charged, Imported, Exported and Losses, and three cost tiles (baseline, with battery, savings) for the selected period; values switch between kWh and MWh
+- A notice appears when the battery settings or the period changed after the last run
+- Capacity 0 shows the picture without a battery
+
 #### Energy Flow Visualization
-Side-by-side comparison of energy flow before and after battery installation:
-- Visualizes original grid import/export (without battery)
-- Shows optimized grid import/export (with battery)
-- Displays battery state of charge (SOC) over time
+Overlay of energy flow before and after battery installation:
+- Visualizes original grid import/export (without battery), solid lines
+- Shows optimized grid import/export (with battery), dashed lines
+- Displays battery state of charge (SOC) over time in percent on a right-hand axis fixed at 0-100%
 - Independent Power/Energy toggle and time aggregation controls
 - **Use Case**: See exactly when your battery charges and discharges throughout the day
 
@@ -165,7 +190,7 @@ View your data at different time scales for better insights:
 - **Daily**: Aggregated daily view (365 points/year) - ideal for weekly/monthly patterns
 - **Monthly**: Aggregated monthly view (12 points/year) - perfect for seasonal analysis
 - Independent controls for each chart (overview and energy flow)
-- Smart aggregation: sums energy values (kWh), averages power values (kW) and battery SOC
+- Smart aggregation (in the Energy / kWh view): sums energy values (kWh) and averages the battery SOC. In the Power (kW) view the charts always show 15-minute data
 - **Use Case**: Monthly view reveals seasonal patterns invisible in 15-minute data
 
 #### Solar Self-Consumption Analysis (Yearly Report)
@@ -173,7 +198,7 @@ Comprehensive year-based analysis with monthly breakdown and financial tracking:
 
 **Input:**
 - Year selection dropdown (auto-populated with complete years)
-- Battery capacity input (inherits all other settings from main configuration)
+- Battery capacity input (all other settings are taken from the current Battery Configuration panel when you click Calculate)
 
 **Summary Cards:**
 - Solar Self-Consumption (No Battery): kWh and % of total production
@@ -182,9 +207,9 @@ Comprehensive year-based analysis with monthly breakdown and financial tracking:
 
 **Monthly Breakdown Table:**
 - 12 monthly rows + TOTAL summary row
-- Columns: Month, Before Battery, After Battery, Grid Export Reduction
-- Optional financial columns (💰 toggle button): Baseline Cost, Battery Cost, Total Savings
-- Cumulative tier tracking for accurate utility bill modeling
+- Columns: Month, Before Battery, After Battery, Grid Export Reduction (% of the original export)
+- Optional financial columns (💰 toggle button): Baseline Cost, With Battery Cost, Total Savings
+- Cumulative tier tracking through the year (the monthly costs add up to the year total)
 
 **Dual Chart Visualization:**
 - Chart 1: Absolute values (kWh) - grouped bar chart
@@ -197,7 +222,7 @@ Comprehensive year-based analysis with monthly breakdown and financial tracking:
 
 **Use Case**: Perfect for annual ROI analysis and professional client reports
 
-⚠️ **Note**: Requires complete calendar year data (Jan 1 00:00 - Dec 31 23:45)
+⚠️ **Note**: Requires an essentially complete calendar year (about 35,000 15-minute rows, with solar and grid data). The section appears after the first simulation run.
 
 ### 📂 Project Structure
 
@@ -206,18 +231,22 @@ BESS-Analytics/
 ├── index.html              # Main application file
 ├── style.css               # Dark theme styling
 ├── js/
-│   ├── app.js             # Main orchestration (900+ lines)
-│   ├── csv_handler.js     # CSV parsing with flexible timestamps
+│   ├── app.js             # Main orchestration
+│   ├── csv_handler.js     # CSV parsing, date-order detection, load report
 │   ├── data_merger.js     # Dataset alignment & aggregation
 │   ├── visualizer.js      # Plotly chart rendering
 │   ├── simulation.js      # Battery physics engine
+│   ├── energy_explorer.js # Energy Explorer: Sankey (SVG) and tiles
 │   ├── yearly_analysis.js # Year-based monthly analysis
 │   └── help_modal.js      # Help system & UI components
 ├── data/
 │   ├── solar_power_15min.csv          # Demo solar data
-│   └── grid_meter_energy_15_min.csv   # Demo grid data
-├── docs/                   # Technical documentation (architecture, simulation, data & local running)
-├── local_docs/            # Implementation notes and planning docs
+│   ├── grid_meter_energy_15_min.csv   # Demo grid data
+│   └── demo_data.js                   # Demo CSVs bundled as JavaScript (generated)
+├── tools/
+│   └── build_demo_data.ps1            # Regenerates data/demo_data.js
+├── docs/                   # Technical documentation (architecture, simulation, limitations, data & local running)
+├── LICENSE                # MIT license
 ├── README.md              # This file
 ├── RELEASE_NOTES_v1.0.0.md  # Initial release notes
 └── RELEASE_NOTES_v1.1.0.md  # Documentation update release notes
@@ -228,7 +257,7 @@ BESS-Analytics/
 - **Pure JavaScript (ES6+)**: No frameworks, no build process
 - **Plotly.js 2.27.0**: Interactive charts
 - **HTML5 & CSS3**: Modern web standards
-- **LocalStorage API**: Save user preferences
+- **LocalStorage API**: Remembers the help language
 
 ### 🔧 Installation & Development
 
@@ -298,14 +327,15 @@ Fully optimized responsive design for all device sizes:
 ### �🐛 Known Issues
 
 - Large datasets (>1 year): Use Daily/Monthly aggregation for improved chart rendering performance
-- CSV files must have consistent 15-minute intervals (no gaps)
-- Maximum 200 kWh capacity in optimization curve
-- Yearly Analysis feature requires complete calendar year data (Jan 1 - Dec 31)
+- CSV rows are always treated as 15 minutes: a different step or gaps only produce a warning, and non-15-minute data gives wrong energy values
+- The optimization curve covers capacities from 0 to 200 kWh (11 fixed points)
+- Yearly Analysis requires an essentially complete calendar year
+- The battery is charged only from surplus solar (no grid charging)
 - No battery degradation modeling (planned for v2.0)
 
 ### 🔮 Roadmap
 
-**v1.1.0** (Planned)
+**Next** (Planned)
 - [ ] Time-of-use pricing support
 - [ ] PDF report generation
 - [ ] Data validation and gap-filling tools
@@ -372,7 +402,8 @@ A **BESS Analytics** segít a napelemes rendszertulajdonosoknak, energetikai tan
 **Főbb funkciók:**
 - 🔋 **Akkumulátor Szimulációs Motor** valósághű töltési/kisütési fizikával
 - 📊 **Optimalizációs Görbe** - automata elemzés 11 különböző kapacitásra
-- � **Napelemes Önfogyasztás Elemzés** - éves bontás havi riportokkal és exportálással
+- 🔀 **Energia Felfedező** - Sankey áramlási diagram és csempék (energia és költség) bármely napra, hétre, hónapra, évre vagy a teljes adatsorra
+- 🌞 **Napelemes Önfogyasztás Elemzés** - éves bontás havi riportokkal és exportálással
 - 💰 **Pénzügyi Elemzés** sávos árazással (Tier1/Tier2)
 - 🔄 **Kettős Inverter Mód** - Aszimmetrikus (modern) / Szimmetrikus (régi)
 - ⏱️ **Időaggregáció** - adatok megtekintése 15 perces, napi vagy havi bontásban
@@ -380,7 +411,7 @@ A **BESS Analytics** segít a napelemes rendszertulajdonosoknak, energetikai tan
 - 🌍 **Kétnyelvű Felület** - Angol és Magyar 7 szakaszos súgórendszerrel
 - 📊 **Demo Adatok Mellékelve** - azonnali tesztelés valósághű napelemes forgatókönyvekkel
 - 📱 **Mobil Optimalizált** - reszponzív dizájn táblagépekhez és telefonokhoz
-- 📁 **Univerzális CSV Import** - rugalmas időbélyeg felismerés
+- 📁 **Rugalmas CSV Import** - többféle időbélyeg formátum, nap/hónap sorrend felismerés, betöltési ellenőrzések figyelmeztetésekkel
 - 💾 **Telepítés Nem Szükséges** - teljesen böngészőben fut
 
 ### 🎯 Milyen Problémákat Old Meg?
@@ -428,8 +459,12 @@ Időbélyeg,Import (kWh),Export (kWh)
 - ISO: `ÉÉÉÉ-HH-NN ÓÓ:pp` (pl. 2024-10-01 14:30)
 - US: `H/N/ÉÉÉÉ Ó:pp` (pl. 1/1/2024 0:15)
 - EU: `ÉÉÉÉ.HH.NN. ÓÓ:pp` (pl. 2024.10.01. 14:30)
+- Nappal kezdődő: `NN/HH/ÉÉÉÉ` vagy `NN.HH.ÉÉÉÉ` (pl. 31/12/2024 14:30). A sorrendet az adatokból ismeri fel az alkalmazás: ha az első szám 12-nél nagyobb, akkor nappal kezdődik. Ha minden érték 12 vagy kisebb, a sorrend nem állapítható meg, ilyenkor hónappal kezdődőként olvassa, figyelmeztetéssel.
 
-⚠️ **Megjegyzés:** Az időbélyegeknek nem kell egyezniük a fájlok között - az alkalmazás automatikusan igazítja őket!
+**Jó tudni:**
+- A fejléc nevei figyelmen kívül maradnak; az oszlopokat **a helyük alapján** olvassa be (lásd a fenti formátumokat). Az elválasztó (`,` vagy `;`) automatikusan felismert, a tizedesvessző elfogadott.
+- Minden sort pontosan 15 percesnek tekint. Betöltés után a fájlmezők alatt összefoglaló (sorok, időszak, lépésköz) és figyelmeztetések jelennek meg, például eltérő lépésköz, hézagok vagy kihagyott sorok esetén.
+- A két fájlt az időbélyegek alapján igazítja. Az az időpont, amely csak az egyik fájlban szerepel, a másikban 0-nak számít, ezért olyan időszakot válassz, amelyet mindkét fájl lefed (eltérő időszakok esetén figyelmeztetést kapsz).
 
 ### 🎬 Gyors Kezdés
 
@@ -438,33 +473,38 @@ Nincs szükség fájl előkészítésre - a demo adatok valós telepítésből s
 
 1. Nyisd meg az `index.html` fájlt a böngésződben
 2. Kattints a **"📊 Load Demo Scenarios"** gombra (azonnal betölti a mintaadatokat)
-3. Válassz időtartományt (próbáld ki a "Year"-t teljes elemzéshez)
-4. Kattints a **"⚡ Run Battery Simulation"** gombra
-5. Fedezd fel az eredményeket!
+3. Válassz időtartományt, például **Custom** 2025-01-01 – 2025-12-31 (a demó egyetlen teljes éve, amelyet mindkét fájl lefed)
+4. Kattints az **"Apply Range for Simulation"** gombra (ez rögzíti a szimulált időszakot; utána is nagyíthatod és mozgathatod az áttekintő diagramot)
+5. Kattints a **"Run Battery Simulation"** gombra
+6. Fedezd fel az eredményeket!
 
 #### 2. Opció: Használd a Saját Adataidat
 1. Készítsd elő a CSV fájljaidat (lásd a formátumot fent)
-2. Kattints a **"1. Solar Generation Data"** gombra a feltöltéshez
-3. Kattints a **"2. Grid Meter Data"** gombra a feltöltéshez
-4. Állítsd be az időtartományt és az akkumulátor paramétereket
-5. Futtasd a szimulációt és elemezd az eredményeket
+2. Válaszd ki a fájlt az **"1. Solar Generation Data (PV)"** mezőnél
+3. Válaszd ki a fájlt a **"2. Grid Meter Data (Import/Export)"** mezőnél
+4. Állítsd be az időtartományt, majd kattints az **"Apply Range for Simulation"** gombra
+5. Állítsd be az akkumulátor paramétereket, majd kattints a **"Run Battery Simulation"** gombra
+6. Elemezd az eredményeket
 
 ### ⚙️ Beállítási Lehetőségek
 
 #### Akkumulátor Paraméterek
-- **Kapacitás (kWh)**: 0-200 kWh (tipikus háztartási: 5-15 kWh)
+- **Kapacitás (kWh)**: 0-5000 kWh (tipikus háztartási: 5-15 kWh). A **0 akkumulátor nélküli esetet jelent**, az eredmények megegyeznek az alapesettel
 - **Töltési Hatékonyság**: 80-100% (tipikus: 95-96%)
 - **Kisütési Hatékonyság**: 80-100% (tipikus: 92-94%)
-- **Max Töltési Teljesítmény (kW)**: Maximális töltési sebesség
-- **Max Kisütési Teljesítmény (kW)**: Maximális kisütési sebesség
-- **Min/Max SOC (%)**: Működési tartomány (tipikus: 10-90%)
-- **Kezdő SOC (%)**: Az akkumulátor töltöttsége a szimuláció kezdetén (alapértelmezett: 0%)
+- **Max Töltési Teljesítmény (Max Charge Rate, kW)**: Maximális töltési teljesítmény, 1-50 kW
+- **Max Kisütési Teljesítmény (Max Discharge Rate, kW)**: Maximális kisütési teljesítmény, 1-50 kW
+- **Min/Max SOC (%)**: Működési tartomány (tipikus: 10-90%); a Min SOC-nak kisebbnek kell lennie a Max SOC-nál
+- **Kezdő SOC (%)**: Az akkumulátor töltöttsége a szimuláció kezdetén, 0-100% (alapértelmezett: 0%). A Min SOC alatt az akkumulátor addig nem merül, amíg a Min SOC fölé nem töltődik
+
+Az értékeket minden szimuláció előtt ellenőrzi az alkalmazás; üres vagy tartományon kívüli érték esetén üzenet nevezi meg a mezőt, és a szimuláció nem indul el.
 
 #### Navigációs Vezérlők
-- **Előre Beállított Gombok**: Hét (utolsó 7 nap, hétfő kezdéssel), Hónap (30 nap), Év (365 nap), Teljes Tartomány
-- **Nyíl Navigáció**: Használd a ← és → gombokat a gyors előre/hátra lépéshez a kiválasztott intervallummal
-- **Current Gomb**: Ugrás a legfrissebb adatokra az adathalmazban
+- **Előre Beállított Gombok**: naptári időszakok a legfrissebb adatpont körül: Hét (hétfőtől vasárnapig), Hónap (naptári hónap), Év (naptári év), Teljes Tartomány (a teljes adatsor)
+- **Nyíl Navigáció**: A ← és → gombokkal egy héttel, hónappal vagy évvel lépsz (az Egyéni és a Teljes Tartomány a jelenlegi tartomány hosszával lép)
+- **Current Gomb**: Visszaugrás a legfrissebb adatokra (Egyéni és Teljes Tartomány esetén a Teljes Tartományt választja)
 - **Egyéni Tartomány**: Pontos kezdő/befejező dátum és időválasztó meghatározott időszakokhoz
+- **Apply Range for Simulation**: rögzíti a szimulációhoz használt időszakot; a Battery Configuration alatt látható, és nem változik, ha az áttekintő diagramot nagyítod vagy mozgatod
 
 #### Inverter Módok
 - **Szimmetrikus** (Alapértelmezett): Régebbi inverterek egyenletes fázis elosztással
@@ -475,10 +515,13 @@ Nincs szükség fájl előkészítésre - a demo adatok valós telepítésből s
 - Minden pénzügyi megjelenítés (KPI-ok, diagramok, exportok) automatikusan frissül a választás alapján
 
 #### Pénzügyi Beállítások
-- **Import Ár Tier1**: Kedvezményes áramár (Ft/kWh)
-- **Import Ár Tier2**: Piaci áramár (Ft/kWh)
-- **Export Ár**: Betáplálási díj (Ft/kWh)
-- **Tier1 Limit**: Éves kvóta kedvezményes árhoz (alapértelmezett: 2,523 kWh)
+Az árak be vannak építve, a felületen nem módosíthatók (a `js/simulation.js` fájlban szerkeszthetők):
+- **Import Ár Tier1**: Kedvezményes áramár (36 Ft / 0,09 EUR kWh-nként)
+- **Import Ár Tier2**: Piaci áramár (70 Ft / 0,18 EUR kWh-nként)
+- **Export Ár**: Betáplálási díj (5 Ft / 0,01 EUR kWh-nként)
+- **Tier1 Limit**: Éves kvóta a kedvezményes árhoz (2,523 kWh)
+
+Az egyetlen pénzügyi beállítás a **Valuta** választó.
 
 ### 📈 Főbb Funkciók Részletesen
 
@@ -487,8 +530,9 @@ Automatikusan tesztel 11 különböző akkumulátor kapacitást: **[0, 1, 2, 5, 
 
 **Kimenet:**
 - Interaktív diagram a Hálózati Import/Export Csökkenés %-ban
-- Adatcímkék becsült éves megtakarítással (Ft)
+- Adatcímkék a csökkenéssel és a szimulált időszak teljes megtakarításával, a választott valutában
 - CSV export további elemzéshez
+- A "Calculate Battery Optimization Curve" gomb közvetlenül a diagram fölött van, és az első szimuláció futtatása után érhető el
 - Segít azonosítani az "ideális" kapacitást
 
 #### Sávos Árazás (Tier1/Tier2)
@@ -499,11 +543,22 @@ Modellezi a magyar villamosenergia piacot:
 
 Példa: 30 napos szimuláció → Tier1 limit = 2,523 × (30/365) ≈ 207 kWh
 
+A skálázás azt feltételezi, hogy a fogyasztás egyenletesen oszlik el az évben, ezért rövid időszakokra a költségek közelítő értékek. Az éves elemzés a pontos éves limitet használja, és végigvezeti az éven.
+
+#### Energia Felfedező
+Az utolsó szimuláció áramlási diagramja (Sankey) a választott időszakra:
+- Időszak választó: Nap, Hét (hétfői kezdéssel), Hónap, Év vagy Teljes (a teljes adatsor), ← → nyilakkal
+- Áramlások a Solar, Battery, Grid és Load között, valamint egy **Losses** elem a töltési és kisütési veszteségeknek
+- Egy elemre kattintva látható, honnan jön és hová megy az energiája, százalékokkal; újabb kattintás törli a kijelölést
+- Csempék: Solar, Load, Discharged, Charged, Imported, Exported és Losses, valamint három költség csempe (alap, akkumulátorral, megtakarítás) a választott időszakra; az értékek kWh és MWh között váltanak
+- Figyelmeztetés jelenik meg, ha az utolsó futtatás után módosultak az akkumulátor beállításai vagy az időszak
+- A 0 kapacitás az akkumulátor nélküli képet mutatja
+
 #### Energia Áramlás Vizualizáció
-Egymás melletti összehasonlítás az energia áramlásról akkumulátor telepítése előtt és után:
-- Megjeleníti az eredeti hálózati import/export adatokat (akkumulátor nélkül)
-- Mutatja az optimalizált hálózati import/export értékeket (akkumulátorral)
-- Kijelzi az akkumulátor töltöttségi szintjét (SOC) az idő múlásával
+Az energia áramlás összevetése akkumulátor telepítése előtt és után, egy diagramon:
+- Megjeleníti az eredeti hálózati import/export adatokat (akkumulátor nélkül), folytonos vonallal
+- Mutatja az optimalizált hálózati import/export értékeket (akkumulátorral), szaggatott vonallal
+- Kijelzi az akkumulátor töltöttségi szintjét (SOC) az idő múlásával, százalékban, a jobb oldali 0-100%-ra rögzített tengelyen
 - Független Teljesítmény/Energia váltó és időaggregációs vezérlők
 - **Használati eset**: Lásd pontosan, mikor töltődik és sül ki az akkumulátorod a nap folyamán
 
@@ -513,7 +568,7 @@ Tekintsd meg az adatokat különböző időskálákon a jobb betekintésért:
 - **Napi**: Napi aggregált nézet (365 pont/év) - ideális heti/havi mintákhoz
 - **Havi**: Havi aggregált nézet (12 pont/év) - tökéletes szezonális elemzéshez
 - Független vezérlők minden diagramhoz (áttekintés és energia áramlás)
-- Okos aggregáció: összegzi az energia értékeket (kWh), átlagolja a teljesítmény értékeket (kW) és az akkumulátor SOC-t
+- Okos aggregáció (az Energia / kWh nézetben): összegzi az energia értékeket (kWh), és átlagolja az akkumulátor SOC-t. A Teljesítmény (kW) nézetben a diagramok mindig 15 perces adatot mutatnak
 - **Használati eset**: A havi nézet feltárja a szezonális mintákat, amelyek láthatatlanok a 15 perces adatokban
 
 #### Napelemes Önfogyasztás Elemzés (Éves Riport)
@@ -521,7 +576,7 @@ Tekintsd meg az adatokat különböző időskálákon a jobb betekintésért:
 
 **Bemenet:**
 - Év választó legördülő menü (automatikusan feltöltve a teljes évekkel)
-- Akkumulátor kapacitás bevitel (örökli az összes többi beállítást a fő konfigurációból)
+- Akkumulátor kapacitás bevitel (az összes többi beállítást a Calculate gomb megnyomásakor a Battery Configuration panel aktuális értékeiből veszi)
 
 **Összefoglaló Kártyák:**
 - Napelemes Önfogyasztás (Akkumulátor Nélkül): kWh és % a teljes termelésből
@@ -530,9 +585,9 @@ Tekintsd meg az adatokat különböző időskálákon a jobb betekintésért:
 
 **Havi Bontási Táblázat:**
 - 12 havi sor + ÖSSZESEN összesítő sor
-- Oszlopok: Hónap, Akkumulátor Előtt, Akkumulátor Után, Hálózati Export Csökkenés
+- Oszlopok: Hónap, Akkumulátor Előtt, Akkumulátor Után, Hálózati Export Csökkenés (az eredeti export %-ában)
 - Opcionális pénzügyi oszlopok (💰 váltógomb): Alapköltség, Akkumulátoros Költség, Teljes Megtakarítás
-- Kumulatív sáv követés pontos közműszámla modellezéshez
+- Kumulatív sáv követés az egész éven át (a havi költségek összege kiadja az éves összeget)
 
 **Kettős Diagram Vizualizáció:**
 - 1. Diagram: Abszolút értékek (kWh) - csoportosított oszlopdiagram
@@ -545,18 +600,42 @@ Tekintsd meg az adatokat különböző időskálákon a jobb betekintésért:
 
 **Használati eset**: Tökéletes éves ROI elemzéshez és professzionális ügyfélriportokhoz
 
-⚠️ **Megjegyzés**: Teljes naptári évi adat szükséges (Jan 1 00:00 - Dec 31 23:45)
+⚠️ **Megjegyzés**: Lényegében teljes naptári év szükséges (kb. 35 000 darab 15 perces sor, napelemes és hálózati adattal). A szakasz az első szimuláció futtatása után jelenik meg.
 
 ### 📂 Projekt Struktúra
 
-[Ugyanaz mint az angol verzióban]
+```
+BESS-Analytics/
+├── index.html              # Fő alkalmazásfájl
+├── style.css               # Sötét téma stílusok
+├── js/
+│   ├── app.js             # Fő vezérlés
+│   ├── csv_handler.js     # CSV feldolgozás, dátum sorrend felismerés, betöltési jelentés
+│   ├── data_merger.js     # Adathalmazok igazítása és aggregálása
+│   ├── visualizer.js      # Plotly diagramok
+│   ├── simulation.js      # Akkumulátor szimulációs motor
+│   ├── energy_explorer.js # Energia Felfedező: Sankey (SVG) és csempék
+│   ├── yearly_analysis.js # Éves, havi bontású elemzés
+│   └── help_modal.js      # Súgó és felületi elemek
+├── data/
+│   ├── solar_power_15min.csv          # Demo napelemes adatok
+│   ├── grid_meter_energy_15_min.csv   # Demo hálózati adatok
+│   └── demo_data.js                   # A demo CSV-k JavaScriptként (generált)
+├── tools/
+│   └── build_demo_data.ps1            # Újragenerálja a data/demo_data.js fájlt
+├── docs/                   # Technikai dokumentáció (architektúra, szimuláció, korlátok, adatok és helyi futtatás)
+├── LICENSE                # MIT licenc
+├── README.md              # Ez a fájl
+├── RELEASE_NOTES_v1.0.0.md  # Első kiadás jegyzetei
+└── RELEASE_NOTES_v1.1.0.md  # Dokumentációs kiadás jegyzetei
+```
 
 ### 🛠️ Technológiák
 
 - **Tiszta JavaScript (ES6+)**: Nincs keretrendszer, nincs build folyamat
 - **Plotly.js 2.27.0**: Interaktív grafikonok
 - **HTML5 & CSS3**: Modern web szabványok
-- **LocalStorage API**: Felhasználói beállítások mentése
+- **LocalStorage API**: A súgó nyelvének megjegyzése
 
 ### 🔧 Telepítés & Fejlesztés
 
@@ -579,7 +658,13 @@ start index.html
 
 ### 📱 Böngésző Támogatás
 
-[Ugyanaz mint az angol verzióban]
+| Böngésző | Verzió | Állapot |
+|----------|--------|---------|
+| Chrome | Legfrissebb | ✅ Ajánlott |
+| Firefox | Legfrissebb | ✅ Támogatott |
+| Edge | Legfrissebb | ✅ Támogatott |
+| Safari | 14+ | ✅ Támogatott |
+| IE | Bármelyik | ❌ Nem támogatott |
 
 ### � Mobil és Táblagép Támogatás
 
@@ -603,14 +688,25 @@ Teljesen optimalizált reszponzív dizájn minden eszközmérethez:
 ### �🐛 Ismert Problémák
 
 - Nagy adathalmazok (>1 év): Használd a Napi/Havi aggregációt a javított diagram megjelenítési teljesítményért
-- CSV fájloknak konzisztens 15 perces intervallumokkal kell rendelkezniük (rések nélkül)
-- Maximum 200 kWh kapacitás az optimalizációs görbében
-- Éves Elemzés funkcióhoz teljes naptári évi adat szükséges (Jan 1 - Dec 31)
+- A CSV sorokat az alkalmazás mindig 15 percesnek tekinti: eltérő lépésköz vagy hézagok esetén csak figyelmeztetést kapsz, és a nem 15 perces adat hibás energiaértékeket ad
+- Az optimalizációs görbe 0-tól 200 kWh-ig terjed (11 rögzített pont)
+- Az Éves Elemzéshez lényegében teljes naptári év szükséges
+- Az akkumulátor csak a napelemes többletből töltődik (nincs hálózati töltés)
 - Nincs akkumulátor degradációs modell (tervezve v2.0-ban)
 
 ### 🔮 Fejlesztési Terv
 
-[Ugyanaz mint az angol verzióban]
+**Következő** (Tervezett)
+- [ ] Időzónás (time-of-use) árazás támogatása
+- [ ] PDF riport generálás
+- [ ] Adatellenőrző és hézagpótló eszközök
+- [ ] Akkumulátor degradációs modell
+
+**v2.0.0** (Jövő)
+- [ ] Többéves trendelemzés
+- [ ] Felhős adattárolás
+- [ ] REST API
+- [ ] Mobil alkalmazás
 
 ### 🤝 Közreműködés
 

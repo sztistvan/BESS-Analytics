@@ -15,13 +15,21 @@ Two CSV files with 15-minute resolution.
 - **Decimal comma** is accepted (`2,5` is read as `2.5`) when the delimiter is `;`.
 - **Validation** (`validateStructure`): the header and the first 5 data rows must have exactly 2 (solar)
   or 3 (grid) columns. The error message tells the user when the files look swapped.
-- **Timestamps** (`parseUniversalDate`): `YYYY-MM-DD HH:mm`, `M/D/YYYY H:mm`,
-  `YYYY.MM.DD. HH:mm`. Dotted dates are rewritten to dashes and handed to the browser's `new Date()`.
-  Rows whose timestamp cannot be parsed are dropped (an error is logged to the console).
+- **Timestamps** (`parseUniversalDate`): `YYYY-MM-DD HH:mm`, `YYYY.MM.DD. HH:mm`, `M/D/YYYY H:mm`
+  and, since the order is detected per file, `DD/MM/YYYY` and `DD.MM.YYYY`. Dotted dates are
+  rewritten to dashes and handed to the browser's `new Date()`. Rows whose timestamp cannot be
+  parsed are skipped and counted in the load report.
+- **Day/month order** (`detectDateOrder`): checked over all rows of a file. A first number above 12
+  means day-first, a second number above 12 means month-first, year-first dates are unambiguous.
+  If every day and month value is 12 or lower the order cannot be known: the dates are read
+  month-first (the browser's `Date` order) and a warning is shown.
+- **Load report** (`CSVHandler.loadDataset` / `describeReport`, shown by `App.showLoadSummary` in the
+  grey output box): rows, covered period and most common step, with warnings for skipped rows, a step
+  other than 15 minutes (the simulation counts every row as 15 minutes), gaps, ambiguous or mixed
+  date order, and solar and grid files that cover different periods. Warnings do not block loading.
 - The two files may have different timestamp formats and ranges; they are matched on the parsed
-  time. A timestamp present in only one file gets `0` for the other file's fields.
-
-> Ambiguous slash dates (`01/02/2024`) follow the browser's `Date` parsing, i.e. US order (month first).
+  time. A timestamp present in only one file gets `0` for the other file's fields, so choose a range
+  that both files cover (the demo solar file starts in 2024-01, the demo grid file in 2024-10).
 
 ## 2. Why double-clicking `index.html` used to break the demo
 

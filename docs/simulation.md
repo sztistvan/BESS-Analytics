@@ -17,7 +17,7 @@ Solar energy per interval = `productionKw * 0.25`.
 
 | Field | Default | UI input |
 |-------|---------|----------|
-| `capacityKwh` | 10 | Capacity (kWh) |
+| `capacityKwh` | 10 | Capacity (kWh); **0 is allowed** and means no battery (results equal the baseline) |
 | `chargeEfficiency` | 0.96 | Charge Efficiency (%) |
 | `dischargeEfficiency` | 0.92 | Discharge Efficiency (%) |
 | `maxChargeRateKw` / `maxDischargeRateKw` | 5 / 5 | Max Charge / Discharge Rate (kW) |
@@ -26,6 +26,11 @@ Solar energy per interval = `productionKw * 0.25`.
 | `inverterMode` | `symmetric` | Inverter Mode |
 | `currency` | `HUF` | Currency |
 | `pricing` | see section 5 | **no UI, edit in code** |
+
+**Input validation.** `App.readBatteryConfig` reads the panel for every run and checks each value
+against the limits of its `<input>` (capacity 0-5000 kWh, efficiencies 80-100 %, rates 1-50 kW,
+Min SOC 0-50 %, Max SOC 50-100 %, Initial SOC 0-100 %) and that Min SOC is lower than Max SOC.
+If a value is empty or out of range an alert names the field and the run does not start.
 
 `setConfig` rejects efficiencies outside `(0, 1]` and falls back to the defaults.
 `setConfig` clamps `initialSocPercent` to 0-100 (an empty field counts as 0). The battery starts the
@@ -64,9 +69,17 @@ Import and export are treated separately, no netting:
 
 ### Per-interval output
 
-`batterySocPercent`, `batterySocKwh`, `batteryChargeKw`, `batteryDischargeKw`,
-`batteryLossKw`, `gridImportWithBattery`, `gridExportWithBattery` (see
-[architecture.md](architecture.md)).
+`batterySocPercent` (0 when the capacity is 0), `batterySocKwh`, `batteryChargeKw`,
+`batteryDischargeKw`, `batteryLossKw`, `gridImportWithBattery`, `gridExportWithBattery` (see
+[architecture.md](architecture.md)). The Energy Flow chart plots `batterySocPercent` on a fixed
+0-100 % axis (averaged when shown daily or monthly).
+
+The battery can only act on the surplus or deficit in each interval and only within its limits
+(rate per interval, free space up to Max SOC, stored energy above Min SOC). With a small capacity
+the battery is full or empty early, so the remaining surplus is still exported and the remaining
+deficit still imported. A battery can also never absorb more than the total surplus in the data.
+It charges only from surplus solar (the simulation has no grid charging) and never exports
+energy from the battery to the grid.
 
 ## 4. Metrics
 
@@ -103,7 +116,17 @@ for each interval:
 ```
 
 - The Tier 1 limit is **scaled to the simulated period**: `limit * (durationDays / 365)`.
-  A 30-day run uses about 207 kWh. `durationDays` = last timestamp - first timestamp.
+  A 30-day run uses about 207 kWh. `durationDays` = last timestamp - first timestamp + 15 minutes
+  (the last row covers its own 15 minutes), so a full month or year is exactly 30 / 365 days.
+  This scaling **assumes the consumption is spread evenly over the year**: a winter month that
+  uses more than 1/12 of the annual consumption would in reality use up the cheap tier faster, so
+  for periods shorter than a year the cost figures are an approximation. The applied limit is
+  shown under the result cards.
+- The full-year analysis passes `{ annualTier1Limit: true }` to `simulate`, which uses the exact
+  annual limit (2523 kWh) instead of the scaled one.
+- `calculateFinancialSavings` also returns the cost of every interval
+  (`baselineCostPerInterval`, `batteryCostPerInterval`); the cumulative Tier 1 position runs
+  through the whole simulation, so the parts add up to the totals.
 - `baselineCost` uses the original import/export, `batteryCost` the `...WithBattery` values,
   `totalSavings = baselineCost - batteryCost`.
 - The battery investment cost is **not** modelled (no payback/ROI calculation).
@@ -111,10 +134,13 @@ for each interval:
 ## 6. Battery optimization curve
 
 `App.runOptimizationCurve` runs `simulate` for capacities
-`[0, 1, 2, 5, 10, 15, 20, 40, 50, 100, 200]` kWh over the locked range, reading all other
-parameters from the UI. It runs sequentially, updating a progress bar between runs, and
-plots import or export reduction (%) with estimated savings as labels. The result can be
-exported as CSV.
+`[0, 1, 2, 5, 10, 15, 20, 40, 50, 100, 200]` kWh over the locked range, reading and validating
+all other parameters from the UI (`App.readBatteryConfig`). It runs sequentially, updating a
+progress bar between runs, and plots import or export reduction (%) with a label per point
+showing the reduction and the total savings **of the simulated period** (not annualised) in the
+selected currency. The result can be exported as CSV (with savings and baseline and battery
+costs). The "Calculate Battery Optimization Curve" button sits directly above the curve, in the
+results area, so it is available after the first simulation run.
 
 ## 6b. Energy Explorer (`js/energy_explorer.js`)
 
@@ -143,8 +169,27 @@ meter reports more export than the solar meter produced.
 (`baselineCostPerInterval`, `batteryCostPerInterval`). The Tier1 position is cumulative over
 the whole simulation, so period costs add up exactly to the headline totals.
 
+**Use.** The section sits above the Energy Flow chart and is refreshed by every
+`Run Battery Simulation` (not by the optimization curve or the yearly analysis). The period
+navigator starts on the last month of the data (`Month` mode, anchored at the last row); the
+arrows step one period and are disabled at the first and last data point, and in `Lifetime`.
+Clicking (or Enter/Space on) a Sankey node selects it: the other nodes dim and the tiles show
+where that node's energy comes from or goes to, with percentages; clicking the node or the banner
+again clears it. Without a selection the tiles show Solar, Load, Discharged, Charged, Imported,
+Exported and Losses. Three cost tiles (Baseline Cost, Battery Scenario Cost, Savings with the
+saving in %) are always shown for the selected period. Values switch automatically between
+kWh and MWh.
+
+**Drawing.** The Sankey is plain SVG (`layoutSankey`, `sankeySvg`), not Plotly. Node heights are
+compressed with a square root so small flows stay visible next to large ones; labels always show
+the true values. Within a node, the band thickness is proportional to its share of that node.
+
 The section is marked as outdated when the battery inputs or the locked period change after a run
-(`App.getSimulationSignature`).
+(`App.getSimulationSignature`). Capacity 0 gives the "no battery" picture.
+
+**Limits of the comparison with a real battery.** The simulation does not charge from the grid
+and does not discharge to the grid, so the flows of a real system that does (for example
+cheap-tariff charging) will differ.
 
 ## 7. Yearly analysis (`js/yearly_analysis.js`)
 
@@ -153,7 +198,14 @@ The section is marked as outdated when the battery inputs or the locked period c
   and both solar and grid data look present (heuristics on the number of rows with real
   production and with import/export activity, and on "suspicious" rows with solar but no grid
   activity).
-- **Run:** temporarily overrides `BatterySimulation.config.capacityKwh`, simulates the full
-  year once, restores the old capacity, then aggregates per month (12 rows + total).
+- **Run:** reads the **current** Battery Configuration panel (`App.readBatteryConfig`, so an
+  invalid value stops the run with an alert), takes the capacity from the yearly capacity field,
+  sets that configuration, simulates the full year once with the exact annual Tier 1 limit and
+  then aggregates per month (12 rows + total). Pricing is the built-in pricing.
+- **Monthly costs:** the sum of the per-interval costs of that year-long run, so the Tier 1
+  position carries over from month to month (the cheap tier may be used up in one month or last
+  several) and the 12 months add up exactly to the year total.
+- **Grid Export Reduction %:** reduction divided by the original (no-battery) export, in the
+  monthly rows, the TOTAL row and the summary card.
 - **Outputs:** 3 summary cards, monthly table (optional financial columns), two Plotly bar
   charts (kWh and %), copy-to-clipboard (TSV) and CSV download.

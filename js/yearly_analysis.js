@@ -12,7 +12,6 @@ const YearlyAnalysis = {
      * Only includes years with complete data (Jan 1 - Dec 31) AND both solar and grid data
      */
     populateYearDropdown(mergedData) {
-        console.log('Populating year dropdown with', mergedData?.length, 'data points');
         
         if (!mergedData || mergedData.length === 0) {
             return;
@@ -78,7 +77,6 @@ const YearlyAnalysis = {
             const suspiciousPercentage = (data.suspiciousRows / data.dataPoints) * 100;
             const hasValidGridCoverage = suspiciousPercentage < 5;
             
-            console.log(`Year ${year}: dataPoints=${data.dataPoints}, hasSolar=${data.hasSolar}, hasGrid=${data.hasGrid}, suspicious=${data.suspiciousRows}(${suspiciousPercentage.toFixed(1)}%)`);
             
             if (hasYearStart && hasYearEnd && hasEnoughData && hasSufficientSolar && hasSufficientGrid && hasValidGridCoverage) {
                 completeYears.push(year);
@@ -87,7 +85,6 @@ const YearlyAnalysis = {
         
         const sortedYears = completeYears.sort((a, b) => b - a);
         
-        console.log('Complete years found:', sortedYears);
         
         yearSelect.innerHTML = '<option value="">-- Select Year --</option>';
         sortedYears.forEach(year => {
@@ -105,9 +102,12 @@ const YearlyAnalysis = {
 
     /**
      * Main orchestrator: run full year analysis
+     * @param {number} year
+     * @param {Object} config - battery settings for BatterySimulation.setConfig (capacityKwh included)
+     * @param {Array} mergedData
      */
-    runYearlyAnalysis(year, capacityKwh, mergedData) {
-        console.log('Running yearly analysis:', { year, capacityKwh, dataLength: mergedData?.length });
+    runYearlyAnalysis(year, config, mergedData) {
+        const capacityKwh = config.capacityKwh;
         
         if (!year || !mergedData || mergedData.length === 0) {
             alert('Please select a valid year and ensure data is loaded.');
@@ -122,24 +122,15 @@ const YearlyAnalysis = {
             return;
         }
         
-        // Store original capacity
-        const originalCapacity = BatterySimulation.config.capacityKwh;
+        // Apply the battery settings of this run (every run sets its own full configuration)
+        BatterySimulation.setConfig(config);
         
-        // Update capacity temporarily
-        BatterySimulation.config.capacityKwh = parseFloat(capacityKwh);
-        
-        // Run battery simulation (this already includes baseline and simulated metrics)
-        const simulationResults = BatterySimulation.simulate(yearData);
+        // Run battery simulation over the whole year with the exact annual Tier 1 limit
+        const simulationResults = BatterySimulation.simulate(yearData, { annualTier1Limit: true });
         const simulatedData = simulationResults.simulatedData;
         const baselineMetrics = simulationResults.metrics.before;
         const simulatedMetrics = simulationResults.metrics.after;
         const financialMetrics = simulationResults.metrics.financials;
-        
-        console.log('Simulation complete:', { 
-            dataPoints: simulatedData.length, 
-            baseline: baselineMetrics,
-            simulated: simulatedMetrics 
-        });
         
         // Aggregate by month
         const monthlyResults = this.aggregateToMonthly(
@@ -165,9 +156,6 @@ const YearlyAnalysis = {
         // Show containers
         document.getElementById('yearlySummaryCards').style.display = 'grid';
         document.getElementById('monthlyBreakdownContainer').style.display = 'block';
-        
-        // Restore original capacity
-        BatterySimulation.config.capacityKwh = originalCapacity;
     },
 
     /**
@@ -207,6 +195,8 @@ const YearlyAnalysis = {
             gridExportOptimized: 0,
             gridImportOriginal: 0,
             gridImportOptimized: 0,
+            baselineCost: 0,
+            batteryCost: 0,
             dataPoints: 0
         }));
         
@@ -230,17 +220,15 @@ const YearlyAnalysis = {
             monthlyBuckets[month].dataPoints++;
         });
         
-        // Initialize cumulative tracking for tier-based financial calculations
-        let cumulativeBaselineImport = 0;
-        let cumulativeBatteryImport = 0;
+        // Monthly costs are the sum of the per-interval costs of the full-year simulation,
+        // so the Tier 1 position carries over from month to month and the months add up to the year total
+        simulatedData.forEach((row, i) => {
+            const month = new Date(row.timestampMs).getMonth();
+            monthlyBuckets[month].baselineCost += financialMetrics.baselineCostPerInterval[i] || 0;
+            monthlyBuckets[month].batteryCost += financialMetrics.batteryCostPerInterval[i] || 0;
+        });
         
-        const prices = BatterySimulation.config.pricing[BatterySimulation.config.currency];
-        const tier1Price = prices.tier1ImportPrice;
-        const tier2Price = prices.tier2ImportPrice;
-        const exportPrice = prices.exportPrice;
-        const tier1Limit = prices.tier1LimitKwh; // Full annual limit (2523 kWh)
-        
-        // Calculate metrics for each month with cumulative tier tracking
+        // Calculate metrics for each month
         const monthlyResults = monthlyBuckets.map(bucket => {
             const selfConsumptionBefore = bucket.solarProduction - bucket.gridExportOriginal;
             const selfConsumptionAfter = bucket.solarProduction - bucket.gridExportOptimized;
@@ -256,48 +244,8 @@ const YearlyAnalysis = {
                 ? (gridExportReduction / bucket.gridExportOriginal * 100)
                 : 0;
             
-            // Calculate monthly financial metrics with cumulative tier tracking
-            let baselineCost = 0;
-            let batteryCost = 0;
-            
-            // BASELINE scenario - calculate cost with tier boundary detection
-            const baselineImportBefore = cumulativeBaselineImport;
-            const baselineImportAfter = cumulativeBaselineImport + bucket.gridImportOriginal;
-            
-            if (baselineImportAfter <= tier1Limit) {
-                // All consumption in Tier 1
-                baselineCost = bucket.gridImportOriginal * tier1Price;
-            } else if (baselineImportBefore >= tier1Limit) {
-                // All consumption in Tier 2
-                baselineCost = bucket.gridImportOriginal * tier2Price;
-            } else {
-                // Crosses tier boundary - split calculation
-                const tier1Kwh = tier1Limit - baselineImportBefore;
-                const tier2Kwh = bucket.gridImportOriginal - tier1Kwh;
-                baselineCost = (tier1Kwh * tier1Price) + (tier2Kwh * tier2Price);
-            }
-            baselineCost -= bucket.gridExportOriginal * exportPrice; // Subtract export revenue
-            cumulativeBaselineImport += bucket.gridImportOriginal;
-            
-            // BATTERY scenario - calculate cost with tier boundary detection
-            const batteryImportBefore = cumulativeBatteryImport;
-            const batteryImportAfter = cumulativeBatteryImport + bucket.gridImportOptimized;
-            
-            if (batteryImportAfter <= tier1Limit) {
-                // All consumption in Tier 1
-                batteryCost = bucket.gridImportOptimized * tier1Price;
-            } else if (batteryImportBefore >= tier1Limit) {
-                // All consumption in Tier 2
-                batteryCost = bucket.gridImportOptimized * tier2Price;
-            } else {
-                // Crosses tier boundary - split calculation
-                const tier1Kwh = tier1Limit - batteryImportBefore;
-                const tier2Kwh = bucket.gridImportOptimized - tier1Kwh;
-                batteryCost = (tier1Kwh * tier1Price) + (tier2Kwh * tier2Price);
-            }
-            batteryCost -= bucket.gridExportOptimized * exportPrice; // Subtract export revenue
-            cumulativeBatteryImport += bucket.gridImportOptimized;
-            
+            const baselineCost = bucket.baselineCost;
+            const batteryCost = bucket.batteryCost;
             const savings = baselineCost - batteryCost;
             const savingsPct = baselineCost > 0 ? (savings / baselineCost * 100) : 0;
             
@@ -328,6 +276,7 @@ const YearlyAnalysis = {
             acc.selfConsumptionBefore += month.selfConsumptionBefore;
             acc.selfConsumptionAfter += month.selfConsumptionAfter;
             acc.gridExportReduction += month.gridExportReduction;
+            acc.gridExportOriginal += month.gridExportOriginal;
             acc.baselineCost += month.baselineCost;
             acc.batteryCost += month.batteryCost;
             acc.savings += month.savings;
@@ -337,6 +286,7 @@ const YearlyAnalysis = {
             selfConsumptionBefore: 0,
             selfConsumptionAfter: 0,
             gridExportReduction: 0,
+            gridExportOriginal: 0,
             baselineCost: 0,
             batteryCost: 0,
             savings: 0
@@ -352,8 +302,8 @@ const YearlyAnalysis = {
             selfConsumptionAfterPct: totals.solarProduction > 0
                 ? (totals.selfConsumptionAfter / totals.solarProduction * 100)
                 : 0,
-            gridExportReductionPct: totals.gridExportReduction > 0 && (totals.selfConsumptionBefore + totals.gridExportReduction) > 0
-                ? (totals.gridExportReduction / (totals.selfConsumptionBefore + totals.gridExportReduction) * 100)
+            gridExportReductionPct: totals.gridExportOriginal > 0
+                ? (totals.gridExportReduction / totals.gridExportOriginal * 100)
                 : 0,
             savingsPct: totals.baselineCost > 0
                 ? (totals.savings / totals.baselineCost * 100)

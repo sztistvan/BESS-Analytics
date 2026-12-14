@@ -32,7 +32,6 @@ const HelpModal = {
      * Sets up event listeners and loads user preferences
      */
     init() {
-        console.log('Initializing Help Modal...');
         
         // Cache DOM elements
         this.cacheElements();
@@ -52,7 +51,6 @@ const HelpModal = {
         // Set initial language
         this.switchLanguage(this.currentLanguage, false);
         
-        console.log('Help Modal initialized successfully');
     },
     
     /**
@@ -145,7 +143,6 @@ const HelpModal = {
             if (firstTab) firstTab.focus();
         }, 100);
         
-        console.log('Help modal opened');
     },
     
     /**
@@ -165,7 +162,6 @@ const HelpModal = {
         
         this.isOpen = false;
         
-        console.log('Help modal closed');
     },
     
     /**
@@ -221,7 +217,6 @@ const HelpModal = {
             this.saveLanguagePreference(lang);
         }
         
-        console.log('Language switched to:', lang);
     },
     
     /**
@@ -257,7 +252,6 @@ const HelpModal = {
             modalBody.scrollTop = 0;
         }
         
-        console.log('Switched to section:', sectionId);
     },
     
     /**
@@ -299,7 +293,6 @@ const HelpModal = {
     saveLanguagePreference(lang) {
         try {
             localStorage.setItem('bessAnalyticsHelpLang', lang);
-            console.log('Language preference saved:', lang);
         } catch (e) {
             console.warn('Could not save language preference:', e);
         }
@@ -313,31 +306,11 @@ const HelpModal = {
             const saved = localStorage.getItem('bessAnalyticsHelpLang');
             if (saved && (saved === 'en' || saved === 'hu')) {
                 this.currentLanguage = saved;
-                console.log('Loaded language preference:', saved);
             }
         } catch (e) {
             console.warn('Could not load language preference:', e);
             // Default to English
             this.currentLanguage = 'en';
-        }
-    },
-    
-    /**
-     * Public API: Open modal to specific section
-     * @param {string} sectionId - Section to open (optional)
-     * @param {string} lang - Language to use (optional)
-     */
-    openTo(sectionId = null, lang = null) {
-        this.open();
-        
-        if (sectionId) {
-            setTimeout(() => {
-                this.switchTab(sectionId);
-            }, 100);
-        }
-        
-        if (lang) {
-            this.switchLanguage(lang);
         }
     }
 };

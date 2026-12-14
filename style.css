@@ -369,36 +369,6 @@ footer {
     color: var(--text-color);
 }
 
-/* Development Warning Banner */
-.dev-warning {
-    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-    border: 2px solid #fca5a5;
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-bottom: 20px;
-    color: #ffffff;
-    font-size: 1rem;
-    font-weight: 500;
-    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
-    animation: pulse-warning 2s ease-in-out infinite;
-}
-
-.dev-warning strong {
-    font-weight: 700;
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-@keyframes pulse-warning {
-    0%, 100% {
-        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
-    }
-    50% {
-        box-shadow: 0 4px 20px rgba(220, 38, 38, 0.7);
-    }
-}
-
 /* Battery Configuration Section */
 .config-grid {
     display: grid;
