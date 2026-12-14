@@ -13,7 +13,7 @@ const BatterySimulation = {
         minSocPercent: 10,
         maxSocPercent: 90,
         initialSocPercent: 0, // battery level at the start of the simulation
-        inverterMode: 'asymmetric', // 'asymmetric' | 'symmetric'
+        inverterMode: 'symmetric', // 'asymmetric' | 'symmetric'
         currency: 'HUF', // 'HUF' | 'EUR'
         pricing: {
             HUF: {

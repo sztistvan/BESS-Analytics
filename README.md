@@ -119,8 +119,8 @@ No file preparation needed - demo data includes realistic solar and grid pattern
 - **Custom Range**: Precise start/end date and time picker for specific periods
 
 #### Inverter Modes
-- **Asymmetric** (Default): Modern hybrid inverters that optimize power distribution across phases
-- **Symmetric**: Legacy inverters with equal phase distribution
+- **Symmetric** (Default): Legacy inverters with equal phase distribution
+- **Asymmetric**: Modern hybrid inverters that optimize power distribution across phases
 
 #### Currency Selection
 - **Supported Currencies**: HUF (Ft) and EUR (€)
@@ -467,8 +467,8 @@ Nincs szükség fájl előkészítésre - a demo adatok valós telepítésből s
 - **Egyéni Tartomány**: Pontos kezdő/befejező dátum és időválasztó meghatározott időszakokhoz
 
 #### Inverter Módok
-- **Aszimmetrikus** (Alapértelmezett): Modern hibrid inverterek, amelyek optimalizálják a teljesítmény elosztást a fázisok között
-- **Szimmetrikus**: Régebbi inverterek egyenletes fázis elosztással
+- **Szimmetrikus** (Alapértelmezett): Régebbi inverterek egyenletes fázis elosztással
+- **Aszimmetrikus**: Modern hibrid inverterek, amelyek optimalizálják a teljesítmény elosztást a fázisok között
 
 #### Valuta Választás
 - **Támogatott Valuták**: HUF (Ft) és EUR (€)

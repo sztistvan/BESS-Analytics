@@ -23,7 +23,7 @@ Solar energy per interval = `productionKw * 0.25`.
 | `maxChargeRateKw` / `maxDischargeRateKw` | 5 / 5 | Max Charge / Discharge Rate (kW) |
 | `minSocPercent` / `maxSocPercent` | 10 / 90 | Min / Max SOC (%) |
 | `initialSocPercent` | 0 | Initial SOC (%): battery level at the start of the run |
-| `inverterMode` | `asymmetric` | Inverter Mode |
+| `inverterMode` | `symmetric` | Inverter Mode |
 | `currency` | `HUF` | Currency |
 | `pricing` | see section 5 | **no UI, edit in code** |
 
@@ -36,7 +36,7 @@ discharge until it has charged above Min SOC (the discharge headroom is `max(0, 
 
 For every merged data point, in time order, with `socKwh` carried between intervals:
 
-### Asymmetric mode (default; modern hybrid inverters)
+### Asymmetric mode (modern hybrid inverters)
 
 The inverter first **nets** import against export within the interval, then the battery
 acts on the remainder:
@@ -54,7 +54,7 @@ net < 0 (deficit):  export' = 0, import' = |net|
     import'   = |net| - delivered
 ```
 
-### Symmetric mode (legacy inverters)
+### Symmetric mode (default; legacy inverters)
 
 Import and export are treated separately, no netting:
 

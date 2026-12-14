@@ -138,8 +138,8 @@
                 <div class="config-item">
                     <label for="inverterMode">Inverter Mode:</label>
                     <select id="inverterMode">
-                        <option value="asymmetric" selected>Asymmetric</option>
-                        <option value="symmetric">Symmetric</option>
+                        <option value="asymmetric">Asymmetric</option>
+                        <option value="symmetric" selected>Symmetric</option>
                     </select>
                 </div>
                 
@@ -770,8 +770,8 @@
                                 <h4>Inverter Mode</h4>
                                 <p>How the system handles simultaneous import and export processes. Relevant for simulation logic.</p>
                                 <ul>
-                                    <li><strong>Asymmetric (Instantaneous "Netting" between import/export):</strong> Recommended for most systems, modern hybrid inverters</li>
-                                    <li><strong>Symmetric:</strong> Separate import/export handling, for modeling older inverters</li>
+                                    <li><strong>Asymmetric (Instantaneous "Netting" between import/export):</strong> For modern hybrid inverters</li>
+                                    <li><strong>Symmetric (Default):</strong> Separate import/export handling, for modeling older inverters</li>
                                     <li>See <em>"Key Concepts"</em> tab for detailed explanation</li>
                                 </ul>
                             </div>
@@ -824,8 +824,8 @@
                                 <h4>Inverter mód</h4>
                                 <p>Hogyan kezeli a rendszer az egyidejű import és export folyamatokat. A szimulációban kap szerepet. </p>
                                 <ul>
-                                    <li><strong>Aszimmetrikus (pillanatnyi "Nettósítás" import/export között):</strong> Ajánlott legtöbb rendszerhez, az újabb hibrid inverterek</li>
-                                    <li><strong>Szimmetrikus:</strong> Külön import/export kezelés, régebbi inverterek modellezéséhez</li>
+                                    <li><strong>Aszimmetrikus (pillanatnyi "Nettósítás" import/export között):</strong> Újabb hibrid inverterekhez</li>
+                                    <li><strong>Szimmetrikus (alapértelmezett):</strong> Külön import/export kezelés, régebbi inverterek modellezéséhez</li>
                                     <li>Lásd <em>"Fogalmak"</em> fület részletes magyarázatért</li>
                                 </ul>
                             </div>
@@ -1143,10 +1143,10 @@
                         <div class="lang-en">
                             <h3>🔋 Inverter Mode: Symmetric vs Asymmetric</h3>
                             
-                            <p class="concept-intro"><strong>This refers to the inverter's hardware capability, not the billing method!</strong> The inverter type determines how it handles simultaneous import and export flows across phases.</p>
+                            <p class="concept-intro"><strong>This refers to the inverter's hardware capability, not the billing method!</strong> The inverter type determines how it handles simultaneous import and export flows across phases. Symmetric is selected by default; choose the mode that matches the inverter being modeled.</p>
                             
-                            <div class="concept-box concept-highlight">
-                                <h4>Asymmetric (Instantaneous "Netting" between import/export) - Default ✓</h4>
+                            <div class="concept-box">
+                                <h4>Asymmetric (Instantaneous "Netting" between import/export)</h4>
                                 <p>Modern hybrid inverters that can dynamically distribute production across phases optimally upto the instantaneous total solar power.</p>
                                 
                                 <strong>How it works:</strong>
@@ -1169,13 +1169,12 @@
                                 <strong>Recommended for:</strong>
                                 <ul>
                                     <li>✓ Modern hybrid inverters (manufactured after 2020)</li>
-                                    <li>✓ Most residential and commercial installations</li>
                                     <li>✓ Systems with unbalanced phase consumption</li>
                                 </ul>
                             </div>
                             
-                            <div class="concept-box">
-                                <h4>Symmetric (Limited phase handling)</h4>
+                            <div class="concept-box concept-highlight">
+                                <h4>Symmetric (Limited phase handling) - Default ✓</h4>
                                 <p>Older inverters that <strong>cannot feed different power to each phase</strong>.</p>
                                 
                                 <strong>How it works:</strong>
@@ -1316,10 +1315,10 @@
                         <div class="lang-hu" style="display:none;">
                             <h3>🔋 Inverter mód: Szimmetrikus vs Aszimmetrikus</h3>
                             
-                            <p class="concept-intro"><strong>Ez az inverter hardveres képességét jelöli.</strong> Az inverter típusa határozza meg, hogyan kezeli az egyidejű import és export folyamatokat a fázisok között.</p>
+                            <p class="concept-intro"><strong>Ez az inverter hardveres képességét jelöli.</strong> Az inverter típusa határozza meg, hogyan kezeli az egyidejű import és export folyamatokat a fázisok között. Alapértelmezésben a szimmetrikus mód van kiválasztva; azt a módot válaszd, amelyik a modellezett inverternek megfelel.</p>
                             
-                            <div class="concept-box concept-highlight">
-                                <h4>Aszimmetrikus (pillanatnyi "Nettósítás" import/export között) - Alapértelmezett ✓</h4>
+                            <div class="concept-box">
+                                <h4>Aszimmetrikus (pillanatnyi "Nettósítás" import/export között)</h4>
                                 <p>Újabb hibrid inverterek, amelyek képesek a pillanatnyi termelést optimálisan szétosztani a fázisok között.</p>
                                 
                                 <strong>Hogyan működik:</strong>
@@ -1342,13 +1341,12 @@
                                 <strong>Ajánlott használat:</strong>
                                 <ul>
                                     <li>✓ Újabb hibrid inverterek (2020 után gyártott rendszerek)</li>
-                                    <li>✓ Legtöbb modern lakossági és kereskedelmi telepítés</li>
                                     <li>✓ Fázisonként eltérő fogyasztási mintákkal rendelkezők</li>
                                 </ul>
                             </div>
                             
-                            <div class="concept-box">
-                                <h4>Szimmetrikus (Korlátozott fázis-kezelés)</h4>
+                            <div class="concept-box concept-highlight">
+                                <h4>Szimmetrikus (Korlátozott fázis-kezelés) - Alapértelmezett ✓</h4>
                                 <p>Régebbi inverterek, amelyek <strong>nem tudnak fázisonként eltérően betáplálni</strong>.</p>
                                 
                                 <strong>Hogyan működik:</strong>
