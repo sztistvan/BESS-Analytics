@@ -24,6 +24,7 @@ Solar energy per interval = `productionKw * 0.25`.
 | `minSocPercent` / `maxSocPercent` | 10 / 90 | Min / Max SOC (%) |
 | `initialSocPercent` | 0 | Initial SOC (%): battery level at the start of the run |
 | `inverterMode` | `symmetric` | Inverter Mode |
+| `zeroExport` | `false` | Grid Export: Allowed / Not allowed (zero export) |
 | `currency` | `HUF` | Currency |
 | `pricing` | see section 5 | **no UI, edit in code** |
 
@@ -80,6 +81,25 @@ the battery is full or empty early, so the remaining surplus is still exported a
 deficit still imported. A battery can also never absorb more than the total surplus in the data.
 It charges only from surplus solar (the simulation has no grid charging) and never exports
 energy from the battery to the grid.
+
+### Zero export (reverse-power protection)
+
+With `zeroExport = true` the system may not feed into the grid. The interval algorithm is
+**unchanged**: the surplus that the battery cannot take (`gridExportWithBattery`) is simply
+interpreted as **curtailed** solar production, because the inverter throttles instead of exporting.
+Consequences:
+
+- Energy numbers are identical to the export-allowed run: self-consumption is still
+  `production - surplus`, and the "export reduction" is the **curtailment reduction**.
+- The export price is **0** in both the baseline and the battery cost (`calculateFinancialSavings`),
+  so the battery's value comes from the avoided import (and no export income is lost).
+- Labels change (`BatterySimulation.exportLabel()`): "Curtailed" in the charts and the Explorer
+  (the Grid sink becomes a grey "Curtailed" node), "Curtailment Reduction" in the KPI card, the
+  optimization toggle and the yearly report.
+- The export column of the data is read as the surplus. The solar data is expected to be the
+  potential production; if the grid data was measured on a system that was already curtailed, the
+  surplus (and the consumption in those intervals) is not in the data and the battery benefit is underestimated.
+- The setting is part of the run signature, so changing it marks the Explorer as outdated.
 
 ## 4. Metrics
 

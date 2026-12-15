@@ -183,7 +183,13 @@ const EnergyExplorer = {
     /**
      * Called after every battery simulation run with the fresh results.
      */
-    setData(simResults) {
+    setData(simResults, options = {}) {
+        // With zero export the "Grid" sink is the curtailed surplus, not an export
+        const zero = !!options.zeroExport;
+        this.NODES.gridSink.name = zero ? 'Curtailed' : 'Grid';
+        this.NODES.gridSink.color = zero ? '#8b949e' : '#7f8cff';
+        this.TAGS.gridSink = zero ? 'Curtailed' : 'Exported';
+
         const rows = simResults.simulatedData;
         if (!rows || rows.length === 0) return;
         const fin = simResults.metrics.financials;
@@ -432,7 +438,7 @@ const EnergyExplorer = {
                 ${tile('🔋', fmt(nv.batSrc), 'Discharged')}
                 ${tile('⚡', fmt(nv.batSink), 'Charged')}
                 ${tile('⬇️', fmt(nv.gridSrc), 'Imported')}
-                ${tile('⬆️', fmt(nv.gridSink), 'Exported')}
+                ${tile('⬆️', fmt(nv.gridSink), this.TAGS.gridSink)}
                 ${tile('♨️', fmt(nv.loss), 'Losses')}
             </div>`;
         } else {

@@ -74,18 +74,18 @@ const Visualizer = {
         const exportTrace = isAggregated ? {
             x: timestamps,
             y: exportData,
-            name: 'Grid Export (kWh)',
+            name: `${BatterySimulation.exportLabel()} (kWh)`,
             type: 'bar',
             marker: { color: '#10b981' },
-            hovertemplate: '<b>Grid Export</b><br>%{y:.2f} kWh<extra></extra>'
+            hovertemplate: `<b>${BatterySimulation.exportLabel()}</b><br>%{y:.2f} kWh<extra></extra>`
         } : {
             x: timestamps,
             y: exportData,
-            name: 'Grid Export (kWh)',
+            name: `${BatterySimulation.exportLabel()} (kWh)`,
             type: 'scatter',
             mode: 'lines',
             line: { color: '#10b981', width: 2 },
-            hovertemplate: '<b>Grid Export</b><br>%{y:.2f} kWh<extra></extra>'
+            hovertemplate: `<b>${BatterySimulation.exportLabel()}</b><br>%{y:.2f} kWh<extra></extra>`
         };
 
         const layout = {
@@ -263,40 +263,40 @@ const Visualizer = {
         const origExportTrace = isAggregated ? {
             x: timestamps,
             y: aggregatedOrigData.map(d => d.exportKwh),
-            name: 'Original Export (kWh)',
+            name: `Original ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'} (kWh)`,
             type: 'bar',
             marker: { color: '#10b981' },
             yaxis: 'y',
-            hovertemplate: '<b>Original Export</b><br>%{y:.2f} kWh<extra></extra>'
+            hovertemplate: `<b>Original ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'}</b><br>%{y:.2f} kWh<extra></extra>`
         } : {
             x: timestamps,
             y: aggregatedOrigData.map(d => d.exportKwh),
-            name: 'Original Export (kWh)',
+            name: `Original ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'} (kWh)`,
             type: 'scatter',
             mode: 'lines',
             line: { color: '#10b981', width: 2 },
             yaxis: 'y',
-            hovertemplate: '<b>Original Export</b><br>%{y:.2f} kWh<extra></extra>'
+            hovertemplate: `<b>Original ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'}</b><br>%{y:.2f} kWh<extra></extra>`
         };
 
         // Trace 5: New Export (dashed/lighter for bars) - always kWh
         const newExportTrace = isAggregated ? {
             x: timestamps,
             y: aggregatedSimData.map(d => d.gridExportWithBattery),
-            name: 'Optimized Export (kWh)',
+            name: `Optimized ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'} (kWh)`,
             type: 'bar',
             marker: { color: '#6ee7b7' },
             yaxis: 'y',
-            hovertemplate: '<b>Optimized Export</b><br>%{y:.2f} kWh<extra></extra>'
+            hovertemplate: `<b>Optimized ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'}</b><br>%{y:.2f} kWh<extra></extra>`
         } : {
             x: timestamps,
             y: aggregatedSimData.map(d => d.gridExportWithBattery),
-            name: 'Optimized Export (kWh)',
+            name: `Optimized ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'} (kWh)`,
             type: 'scatter',
             mode: 'lines',
             line: { color: '#6ee7b7', width: 2, dash: '5,5' },
             yaxis: 'y',
-            hovertemplate: '<b>Optimized Export</b><br>%{y:.2f} kWh<extra></extra>'
+            hovertemplate: `<b>Optimized ${BatterySimulation.config.zeroExport ? 'Curtailed' : 'Export'}</b><br>%{y:.2f} kWh<extra></extra>`
         };
 
         // Trace 6: Battery SOC (solid purple, right axis) - always line to avoid covering other bars
@@ -417,7 +417,10 @@ const Visualizer = {
         );
 
         // Chart title based on metric type
-        const metricLabel = metricType === 'import' ? 'Grid Import Reduction' : 'Grid Export Reduction';
+        const exportMetricLabel = BatterySimulation.config.zeroExport ? 'Curtailment Reduction' : 'Grid Export Reduction';
+        const exportBtn = document.getElementById('btnOptimCurveExport');
+        if (exportBtn) exportBtn.textContent = exportMetricLabel;
+        const metricLabel = metricType === 'import' ? 'Grid Import Reduction' : exportMetricLabel;
         const chartTitle = `Battery Optimization Curve - ${metricLabel} vs Battery Size`;
 
         // Create trace

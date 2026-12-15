@@ -144,6 +144,14 @@
                 </div>
                 
                 <div class="config-item">
+                    <label for="exportMode">Grid Export:</label>
+                    <select id="exportMode">
+                        <option value="allowed" selected>Allowed</option>
+                        <option value="zero">Not allowed (zero export)</option>
+                    </select>
+                </div>
+                
+                <div class="config-item">
                     <label for="currency">Currency:</label>
                     <select id="currency">
                         <option value="HUF" selected>HUF (Ft)</option>
@@ -798,6 +806,16 @@
                                     <li>See <em>"Key Concepts"</em> tab for detailed explanation</li>
                                 </ul>
                             </div>
+                            
+                            <div class="param-explain">
+                                <h4>Grid Export</h4>
+                                <p>Whether the system may feed energy back into the grid.</p>
+                                <ul>
+                                    <li><strong>Allowed (Default):</strong> surplus solar not taken by the battery is exported and earns the export price</li>
+                                    <li><strong>Not allowed (zero export):</strong> for systems with a mandatory reverse-power (anti-export) protection. The surplus the battery cannot take is <strong>curtailed</strong> (the inverter throttles the solar production), so it earns nothing. Export labels change to "Curtailed" / "Curtailment Reduction"</li>
+                                    <li>Solar and grid files are used as before: the export column is read as the surplus that cannot be exported. For correct results it must still contain the surplus (data measured before the protection, or a consumption-based reconstruction). If the grid data comes from a system that was already curtailed, the surplus is missing and the battery will show little benefit</li>
+                                </ul>
+                            </div>
                         </div>
                         
                         <div class="lang-hu" style="display:none;">
@@ -851,6 +869,16 @@
                                     <li><strong>Aszimmetrikus (pillanatnyi "Nettósítás" import/export között):</strong> Újabb hibrid inverterekhez</li>
                                     <li><strong>Szimmetrikus (alapértelmezett):</strong> Külön import/export kezelés, régebbi inverterek modellezéséhez</li>
                                     <li>Lásd <em>"Fogalmak"</em> fület részletes magyarázatért</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="param-explain">
+                                <h4>Hálózati export</h4>
+                                <p>Visszatáplálhat-e a rendszer energiát a hálózatba.</p>
+                                <ul>
+                                    <li><strong>Engedélyezett (alapértelmezett):</strong> az akkumulátor által fel nem vett napelemes többlet exportálódik, és export árat kap</li>
+                                    <li><strong>Nem engedélyezett (zero export):</strong> kötelező visszwatt-védelemmel (visszatáplálás-gátlás) rendelkező rendszerekhez. Az akkumulátor által fel nem vehető többlet <strong>lefojtódik</strong> (az inverter visszaveszi a termelést), így nem hoz bevételt. A feliratok "Curtailed" / "Curtailment Reduction" (lefojtás csökkenés) nevekre változnak</li>
+                                    <li>A napelemes és hálózati fájlok a szokásos módon használhatók: az export oszlopot a nem exportálható többletként olvassa. A helyes eredményhez ebben még benne kell lennie a többletnek (védelem előtti mérés, vagy fogyasztásból visszaszámolt adat). Ha a hálózati adat már lefojtott rendszerből származik, a többlet hiányzik, és az akkumulátor haszna alulbecsült lesz</li>
                                 </ul>
                             </div>
                         </div>

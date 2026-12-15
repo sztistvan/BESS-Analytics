@@ -37,7 +37,7 @@ Each file defines one global object. Script order in `index.html` matters only i
 | `data/demo_data.js` | `window.DEMO_DATA` | `{ solar, grid }` CSV text, used when `fetch` is blocked |
 | `js/csv_handler.js` | `CSVHandler` | `validateStructure`, `loadDataset` (rows + load report), `processDataset`, `detectDateOrder`, `parseUniversalDate`, `detectDelimiter`, `describeReport` |
 | `js/data_merger.js` | `DataMerger` | `mergeDatasets`, `aggregateDataToDaily`, `aggregateDataToMonthly` |
-| `js/simulation.js` | `BatterySimulation` | `config`, `simulate`, baseline/simulated/improvement metrics, `calculateFinancialSavings` (also returns per-interval costs) |
+| `js/simulation.js` | `BatterySimulation` | `config` (incl. `zeroExport`), `simulate`, baseline/simulated/improvement metrics, `calculateFinancialSavings` (also returns per-interval costs), `exportLabel` |
 | `js/energy_explorer.js` | `EnergyExplorer` | Energy Explorer: period navigator (`periodBounds`), `aggregate`, `buildFlows`, plain-SVG Sankey (`layoutSankey`, `sankeySvg`), summary and cost tiles |
 | `js/yearly_analysis.js` | `YearlyAnalysis` | complete-year detection, monthly aggregation, summary cards, table, charts, clipboard/CSV export |
 | `js/visualizer.js` | `Visualizer` | `renderChart`, `renderEnergyFlowChart`, `renderOptimizationCurve` (Plotly) |

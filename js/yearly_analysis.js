@@ -331,6 +331,15 @@ const YearlyAnalysis = {
                 yearlyTotals.selfConsumptionAfterPct
             )}</span>`;
         
+        // With zero export the surplus is curtailed instead of exported: rename the labels
+        const zero = BatterySimulation.config.zeroExport;
+        document.getElementById('yearlyGridExportReduction').previousElementSibling.textContent =
+            zero ? 'Curtailment Reduction' : 'Grid Export Reduction';
+        document.querySelectorAll('#yearlyAnalysisSection th').forEach(th => {
+            if (/^(GRID EXPORT|CURTAILMENT) REDUCTION$/.test(th.textContent.trim())) {
+                th.textContent = zero ? 'CURTAILMENT REDUCTION' : 'GRID EXPORT REDUCTION';
+            }
+        });
         document.getElementById('yearlyGridExportReduction').innerHTML = 
             `<span style="color: #42A5F5; font-size: 1.5rem; font-weight: 700;">${formatValue(
                 yearlyTotals.gridExportReduction, 
@@ -431,13 +440,13 @@ const YearlyAnalysis = {
             {
                 x: months,
                 y: yearlyTotals.monthlyResults.map(m => m.gridExportReduction),
-                name: 'Grid Export Reduction',
+                name: BatterySimulation.config.zeroExport ? 'Curtailment Reduction' : 'Grid Export Reduction',
                 type: 'bar',
                 marker: { color: '#42A5F5' },
                 text: yearlyTotals.monthlyResults.map(m => `${App.formatNumber(m.gridExportReductionPct, 1)}%`),
                 textposition: 'outside',
                 textfont: { color: '#cbd5e1', size: 11 },
-                hovertemplate: '<b>Export Reduction</b><br>%{y:.1f} kWh<extra></extra>'
+                hovertemplate: (BatterySimulation.config.zeroExport ? '<b>Curtailment Reduction</b>' : '<b>Export Reduction</b>') + '<br>%{y:.1f} kWh<extra></extra>'
             }
         ];
         
@@ -519,13 +528,13 @@ const YearlyAnalysis = {
             {
                 x: months,
                 y: yearlyTotals.monthlyResults.map(m => m.gridExportReductionPct),
-                name: 'Grid Export Reduction',
+                name: BatterySimulation.config.zeroExport ? 'Curtailment Reduction' : 'Grid Export Reduction',
                 type: 'bar',
                 marker: { color: '#42A5F5' },
                 text: yearlyTotals.monthlyResults.map(m => `${App.formatNumber(m.gridExportReductionPct, 1)}%`),
                 textposition: 'outside',
                 textfont: { color: '#cbd5e1', size: 11 },
-                hovertemplate: '<b>Export Reduction</b><br>%{y:.1f}%<extra></extra>'
+                hovertemplate: (BatterySimulation.config.zeroExport ? '<b>Curtailment Reduction</b>' : '<b>Export Reduction</b>') + '<br>%{y:.1f}%<extra></extra>'
             }
         ];
         
@@ -596,7 +605,7 @@ const YearlyAnalysis = {
         tsv += 'MONTH\t';
         tsv += 'SOLAR SELF-CONSUMPTION (NO BATTERY)\t';
         tsv += 'SOLAR SELF-CONSUMPTION (WITH BATTERY)\t';
-        tsv += 'GRID EXPORT REDUCTION';
+        tsv += BatterySimulation.config.zeroExport ? 'CURTAILMENT REDUCTION' : 'GRID EXPORT REDUCTION';
         
         if (showFinancials) {
             tsv += '\tBASELINE COST\tBATTERY COST\tTOTAL SAVINGS';
@@ -665,7 +674,7 @@ const YearlyAnalysis = {
         csv += 'Month,';
         csv += 'Self-Consumption Before (kWh),Self-Consumption Before (%),';
         csv += 'Self-Consumption After (kWh),Self-Consumption After (%),';
-        csv += 'Grid Export Reduction (kWh),Grid Export Reduction (%)';
+        csv += BatterySimulation.config.zeroExport ? 'Curtailment Reduction (kWh),Curtailment Reduction (%)' : 'Grid Export Reduction (kWh),Grid Export Reduction (%)';
         
         if (showFinancials) {
             csv += `,Baseline Cost (${currency}),Battery Cost (${currency}),Total Savings (${currency}),Savings (%)`;

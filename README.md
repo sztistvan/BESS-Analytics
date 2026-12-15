@@ -28,6 +28,7 @@
 - 🌞 **Solar Self-Consumption Analysis** - yearly breakdown with monthly reports and export
 - 💰 **Financial Analysis** with progressive pricing (Tier1/Tier2)
 - 🔄 **Dual Inverter Modes** - Asymmetric (modern) / Symmetric (legacy)
+- 🚫 **Zero-export mode** - for systems with reverse-power protection: surplus is curtailed, no export income
 - ⏱️ **Time Aggregation** - view data at 15-min, daily, or monthly intervals
 - 📈 **Interactive Visualizations** powered by Plotly.js with energy flow charts
 - 🌍 **Bilingual Interface** - English & Hungarian with 7-section help system
@@ -131,6 +132,10 @@ Values are checked before every simulation; an empty or out-of-range value shows
 #### Inverter Modes
 - **Symmetric** (Default): Legacy inverters with equal phase distribution
 - **Asymmetric**: Modern hybrid inverters that optimize power distribution across phases
+
+#### Grid Export
+- **Allowed** (Default): surplus solar that the battery cannot take is exported and earns the export price
+- **Not allowed (zero export)**: for systems with a mandatory reverse-power (anti-export) protection. The surplus is **curtailed** and earns nothing; labels change to "Curtailed" / "Curtailment Reduction". The export column of the grid file is read as the surplus that cannot be exported, so it must still contain the surplus (data from before the protection, or a reconstruction from consumption); data from an already curtailed system makes the battery look less useful than it is
 
 #### Currency Selection
 - **Supported Currencies**: HUF (Ft) and EUR (€)
@@ -406,6 +411,7 @@ A **BESS Analytics** segít a napelemes rendszertulajdonosoknak, energetikai tan
 - 🌞 **Napelemes Önfogyasztás Elemzés** - éves bontás havi riportokkal és exportálással
 - 💰 **Pénzügyi Elemzés** sávos árazással (Tier1/Tier2)
 - 🔄 **Kettős Inverter Mód** - Aszimmetrikus (modern) / Szimmetrikus (régi)
+- 🚫 **Zero export mód** - visszwatt-védelemmel rendelkező rendszerekhez: a többlet lefojtódik, nincs exportbevétel
 - ⏱️ **Időaggregáció** - adatok megtekintése 15 perces, napi vagy havi bontásban
 - 📈 **Interaktív Vizualizációk** Plotly.js technológiával és energia áramlási diagramokkal
 - 🌍 **Kétnyelvű Felület** - Angol és Magyar 7 szakaszos súgórendszerrel
@@ -509,6 +515,10 @@ Az értékeket minden szimuláció előtt ellenőrzi az alkalmazás; üres vagy 
 #### Inverter Módok
 - **Szimmetrikus** (Alapértelmezett): Régebbi inverterek egyenletes fázis elosztással
 - **Aszimmetrikus**: Modern hibrid inverterek, amelyek optimalizálják a teljesítmény elosztást a fázisok között
+
+#### Hálózati export
+- **Engedélyezett** (Alapértelmezett): az akkumulátor által fel nem vett napelemes többlet exportálódik, és export árat kap
+- **Nem engedélyezett (zero export)**: kötelező visszwatt-védelemmel (visszatáplálás-gátlással) rendelkező rendszerekhez. A többlet **lefojtódik**, és nem hoz bevételt; a feliratok "Curtailed" / "Curtailment Reduction" nevekre változnak. A hálózati fájl export oszlopát a nem exportálható többletként olvassa, ezért abban még benne kell lennie a többletnek (védelem előtti adat vagy fogyasztásból visszaszámolt adat); már lefojtott rendszer adatával az akkumulátor haszna alulbecsült lesz
 
 #### Valuta Választás
 - **Támogatott Valuták**: HUF (Ft) és EUR (€)

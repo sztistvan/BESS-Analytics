@@ -875,7 +875,7 @@ const App = {
 
         // Energy Explorer (needs a visible container to size the Sankey)
         this.lastRunSignature = this.getSimulationSignature();
-        EnergyExplorer.setData(results);
+        EnergyExplorer.setData(results, { zeroExport: BatterySimulation.config.zeroExport });
         
         // Scroll to results
         document.getElementById('simulationResults').scrollIntoView({ behavior: 'smooth' });
@@ -929,6 +929,7 @@ const App = {
         }
 
         config.inverterMode = document.getElementById('inverterMode').value;
+        config.zeroExport = document.getElementById('exportMode').value === 'zero';
         config.currency = document.getElementById('currency').value;
         return config;
     },
@@ -939,7 +940,7 @@ const App = {
      */
     getSimulationSignature() {
         const ids = ['batteryCapacity', 'chargeEfficiency', 'dischargeEfficiency', 'maxChargeRate',
-            'maxDischargeRate', 'minSoc', 'maxSoc', 'initialSoc', 'inverterMode', 'currency'];
+            'maxDischargeRate', 'minSoc', 'maxSoc', 'initialSoc', 'inverterMode', 'exportMode', 'currency'];
         const values = ids.map(id => document.getElementById(id).value);
         return JSON.stringify([values, this.simulationStartDate, this.simulationEndDate]);
     },
@@ -961,6 +962,8 @@ const App = {
         document.getElementById('kpiImportPercent').textContent = 
             `${improvements.gridImportReductionPercent.toFixed(1)}%`;
 
+        document.getElementById('kpiExportReduction').previousElementSibling.textContent =
+            BatterySimulation.config.zeroExport ? 'Curtailment Reduction' : 'Grid Export Reduction';
         document.getElementById('kpiExportReduction').textContent = 
             `${improvements.gridExportReduction.toFixed(1)} kWh`;
         document.getElementById('kpiExportPercent').textContent = 
@@ -1025,7 +1028,7 @@ const App = {
     renderComparisonChart(metrics) {
         const { before, after } = metrics;
 
-        const categories = ['Grid Import', 'Grid Export', 'Battery Self-Consumption', 'Solar Self-Consumption'];
+        const categories = ['Grid Import', BatterySimulation.exportLabel(), 'Battery Self-Consumption', 'Solar Self-Consumption'];
         const beforeValues = [before.gridImport, before.gridExport, before.batterySelfConsumption, before.solarSelfConsumption];
         const afterValues = [after.gridImport, after.gridExport, after.batterySelfConsumption, after.solarSelfConsumption];
 
@@ -1437,6 +1440,7 @@ const App = {
         // Update button styles
         const importBtn = document.getElementById('btnOptimCurveImport');
         const exportBtn = document.getElementById('btnOptimCurveExport');
+        exportBtn.textContent = BatterySimulation.config.zeroExport ? 'Curtailment Reduction' : 'Grid Export Reduction';
 
         if (metricType === 'import') {
             importBtn.classList.add('active');

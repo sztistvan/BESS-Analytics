@@ -14,6 +14,9 @@ unclear and need a decision from the maintainer.
   discharge until it has charged above Min SOC); no degradation, no temperature effect, no standby losses.
 - The battery is charged only from surplus solar (no grid charging, for example at a cheap tariff)
   and never discharges to the grid. A real system that does this will show different flows.
+- Zero-export mode only relabels the surplus as curtailed and removes the export income. It cannot
+  reconstruct production that an already curtailed system never measured: the data must still contain
+  the surplus (potential production and the matching consumption).
 - Pricing is flat per period (no time-of-use). For a period shorter than a year the Tier 1 limit is
   scaled by `durationDays / 365`, which assumes the consumption is spread evenly over the year;
   a full-year analysis uses the exact annual limit.

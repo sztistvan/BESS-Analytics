@@ -14,6 +14,7 @@ const BatterySimulation = {
         maxSocPercent: 90,
         initialSocPercent: 0, // battery level at the start of the simulation
         inverterMode: 'symmetric', // 'asymmetric' | 'symmetric'
+        zeroExport: false, // true = grid export is not allowed (reverse-power protection): surplus is curtailed, export earns nothing
         currency: 'HUF', // 'HUF' | 'EUR'
         pricing: {
             HUF: {
@@ -290,7 +291,8 @@ const BatterySimulation = {
         // Fix: Use correct property names from config
         const tier1Price = prices.tier1ImportPrice;
         const tier2Price = prices.tier2ImportPrice;
-        const exportPrice = prices.exportPrice;
+        // With zero export the surplus never reaches the grid, so it earns nothing
+        const exportPrice = this.config.zeroExport ? 0 : prices.exportPrice;
 
         // Helper function to calculate cost with tier boundaries
         // When perInterval is given, the cost of every interval is pushed into it
@@ -363,11 +365,21 @@ const BatterySimulation = {
     },
 
     /**
+     * Name of the 'surplus' flow for the current mode: with zero export the surplus that
+     * the battery cannot take is curtailed instead of exported (the numbers are the same).
+     */
+    exportLabel() {
+        return this.config.zeroExport ? 'Curtailed' : 'Grid Export';
+    },
+
+    /**
      * Update battery parameters
      */
     setConfig(newConfig) {
         this.config = { ...this.config, ...newConfig };
         
+        this.config.zeroExport = Boolean(this.config.zeroExport);
+
         // Initial SOC must be a number between 0 and 100 (an empty field counts as 0)
         const initialSoc = Number(this.config.initialSocPercent);
         this.config.initialSocPercent = Number.isFinite(initialSoc) ? Math.min(100, Math.max(0, initialSoc)) : 0;
