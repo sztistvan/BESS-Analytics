@@ -21,6 +21,9 @@ backups/
 !/data/grid_meter_energy_15_min.csv
 !/data/solar_power_15min.csv
 
+# images
+images/
+
 # GitHub related
 .github/
 

@@ -2,7 +2,7 @@
 
 **BESS** stands for **Battery Energy Storage System**, the standard industry term for a battery installation that stores electricity (for example from solar panels) and releases it later. **BESS Analytics** is an open-source, browser-based tool for sizing a BESS (battery capacity optimization) and analyzing its economic benefit next to a solar system, with advanced optimization features.
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/sztistvan/BESS-Analytics/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/sztistvan/BESS-Analytics/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![JavaScript](https://img.shields.io/badge/javascript-ES6+-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Plotly](https://img.shields.io/badge/plotly.js-2.27.0-purple.svg)](https://plotly.com/javascript/)
@@ -254,7 +254,8 @@ BESS-Analytics/
 ├── LICENSE                # MIT license
 ├── README.md              # This file
 ├── RELEASE_NOTES_v1.0.0.md  # Initial release notes
-└── RELEASE_NOTES_v1.1.0.md  # Documentation update release notes
+├── RELEASE_NOTES_v1.1.0.md  # Documentation update release notes
+└── RELEASE_NOTES_v1.2.0.md  # Energy Explorer, zero-export mode, input checks
 ```
 
 ### 🛠️ Technologies
@@ -389,7 +390,7 @@ If you use this tool in research, please cite:
   title = {BESS Analytics: Battery Energy Storage System Capacity Optimization and Economics Analysis},
   year = {2026},
   url = {https://github.com/sztistvan/BESS-Analytics},
-  version = {1.1.0}
+  version = {1.2.0}
 }
 ```
 
@@ -637,7 +638,8 @@ BESS-Analytics/
 ├── LICENSE                # MIT licenc
 ├── README.md              # Ez a fájl
 ├── RELEASE_NOTES_v1.0.0.md  # Első kiadás jegyzetei
-└── RELEASE_NOTES_v1.1.0.md  # Dokumentációs kiadás jegyzetei
+├── RELEASE_NOTES_v1.1.0.md  # Dokumentációs kiadás jegyzetei
+└── RELEASE_NOTES_v1.2.0.md  # Energia Felfedező, zero export mód, bemeneti ellenőrzések
 ```
 
 ### 🛠️ Technológiák
